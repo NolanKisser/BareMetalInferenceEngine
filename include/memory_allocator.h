@@ -19,6 +19,9 @@ public:
     // Retrieve device pointer by tensor name
     void* get_device_tensor(const std::string& name) const;
 
+    // Size in bytes of a device tensor, or 0 if there is none with that name
+    size_t get_tensor_bytes(const std::string& name) const;
+
 private:
     // Store device buffers mapped by tensor name
     std::unordered_map<std::string, std::shared_ptr<DeviceBuffer<char>>> device_weights_;

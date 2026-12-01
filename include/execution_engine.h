@@ -8,8 +8,9 @@
 #include <memory>
 #include <string>
 
-// Runs a Llama-architecture model. The constructor throws std::runtime_error if
-// the allocator is missing a tensor the model needs.
+// Runs a Llama-architecture model, including Qwen2 (grouped-query attention and
+// query/key/value biases). The constructor throws std::runtime_error if the
+// allocator is missing a tensor the model needs.
 class ExecutionEngine {
 public:
     ExecutionEngine(std::shared_ptr<MemoryAllocator> allocator, std::shared_ptr<KVCache> kv_cache, const ModelConfig& config);
@@ -33,6 +34,9 @@ private:
         float* q_proj;
         float* k_proj;
         float* v_proj;
+        float* q_bias;  // optional: nullptr when the model has no bias
+        float* k_bias;
+        float* v_bias;
         float* o_proj;
         float* ffn_norm;
         float* gate_proj;
@@ -41,6 +45,8 @@ private:
     };
 
     float* weight(const std::string& name) const;
+    // Like weight(), but returns nullptr for a missing tensor. Checks the size of one that exists.
+    float* optional_weight(const std::string& name, size_t elements) const;
     float* new_buffer(size_t elements);
     void run_layers(int token);
 

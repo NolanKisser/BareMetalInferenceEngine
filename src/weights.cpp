@@ -14,7 +14,7 @@ bool fail(const std::string& message) {
 
 bool valid(const ModelConfig& c) {
     return c.dim > 0 && c.hidden_dim > 0 && c.vocab_size > 0 && c.num_layers > 0 && c.num_heads > 0 &&
-           c.max_seq_len > 0 && c.norm_eps > 0.0f && c.rope_theta > 0.0f && c.dim % c.num_heads == 0 &&
+           c.num_kv_heads > 0 && c.num_heads % c.num_kv_heads == 0 && c.max_seq_len > 0 && c.norm_eps > 0.0f && c.rope_theta > 0.0f && c.dim % c.num_heads == 0 &&
            c.head_dim() % 2 == 0;
 }
 
@@ -44,6 +44,7 @@ bool ModelLoader::load(const std::string& model_dir) {
         else if (key == "vocab_size") ok = static_cast<bool>(index >> parsed.vocab_size);
         else if (key == "num_layers") ok = static_cast<bool>(index >> parsed.num_layers);
         else if (key == "num_heads") ok = static_cast<bool>(index >> parsed.num_heads);
+        else if (key == "num_kv_heads") ok = static_cast<bool>(index >> parsed.num_kv_heads);
         else if (key == "max_seq_len") ok = static_cast<bool>(index >> parsed.max_seq_len);
         else if (key == "norm_eps") ok = static_cast<bool>(index >> parsed.norm_eps);
         else if (key == "rope_theta") ok = static_cast<bool>(index >> parsed.rope_theta);
@@ -52,6 +53,7 @@ bool ModelLoader::load(const std::string& model_dir) {
         if (!ok) return fail("invalid value for '" + key + "' in " + index_path);
     }
     if (tensor_count < 0) return fail(index_path + " does not list its tensors");
+    if (parsed.num_kv_heads == 0) parsed.num_kv_heads = parsed.num_heads;
     if (!valid(parsed)) return fail(index_path + " has invalid or missing model settings");
 
     const std::string weights_path = model_dir + "/model.bin";

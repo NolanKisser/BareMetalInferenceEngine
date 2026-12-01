@@ -226,25 +226,27 @@ void test_kv_store() {
     report("kv store writes one position and leaves the rest alone", download(dcache, cache_count), want);
 }
 
-void test_attention(int heads, int head_dim, int max_seq, int seq_len) {
-    const size_t cache_count = static_cast<size_t>(heads) * max_seq * head_dim, query_count = static_cast<size_t>(heads) * head_dim;
+void test_attention(int heads, int kv_heads, int head_dim, int max_seq, int seq_len) {
+    const int group = heads / kv_heads;
+    const size_t cache_count = static_cast<size_t>(kv_heads) * max_seq * head_dim, query_count = static_cast<size_t>(heads) * head_dim;
     const auto q = random_floats(query_count);
     const auto k = random_floats(cache_count);
     const auto v = random_floats(cache_count);
 
     std::vector<float> want(query_count);
     for (int h = 0; h < heads; ++h) {
+        const size_t kv = static_cast<size_t>(h / group);
         std::vector<double> weights(seq_len);
         double total = 0.0;
         for (int j = 0; j < seq_len; ++j) {
             double dot = 0.0;
-            for (int d = 0; d < head_dim; ++d) dot += static_cast<double>(q[h * head_dim + d]) * k[(static_cast<size_t>(h) * max_seq + j) * head_dim + d];
+            for (int d = 0; d < head_dim; ++d) dot += static_cast<double>(q[h * head_dim + d]) * k[(kv * max_seq + j) * head_dim + d];
             weights[j] = std::exp(dot / std::sqrt(static_cast<double>(head_dim)));
             total += weights[j];
         }
         for (int d = 0; d < head_dim; ++d) {
             double sum = 0.0;
-            for (int j = 0; j < seq_len; ++j) sum += weights[j] / total * v[(static_cast<size_t>(h) * max_seq + j) * head_dim + d];
+            for (int j = 0; j < seq_len; ++j) sum += weights[j] / total * v[(kv * max_seq + j) * head_dim + d];
             want[h * head_dim + d] = static_cast<float>(sum);
         }
     }
@@ -253,8 +255,8 @@ void test_attention(int heads, int head_dim, int max_seq, int seq_len) {
     upload(dq, q);
     upload(dk, k);
     upload(dv, v);
-    launch_attention(dout.get(), dq.get(), dk.get(), dv.get(), dscores.get(), heads, head_dim, max_seq, seq_len);
-    report("attention, " + std::to_string(heads) + " heads, " + std::to_string(seq_len) + " of " + std::to_string(max_seq) + " positions", download(dout, query_count), want);
+    launch_attention(dout.get(), dq.get(), dk.get(), dv.get(), dscores.get(), heads, kv_heads, head_dim, max_seq, seq_len);
+    report("attention, " + std::to_string(heads) + " heads sharing " + std::to_string(kv_heads) + " kv heads, " + std::to_string(seq_len) + " of " + std::to_string(max_seq) + " positions", download(dout, query_count), want);
 }
 
 }  // namespace
@@ -282,9 +284,12 @@ int main() {
     test_rope(37, 128, 8, 8);
     test_add(1000);
     test_kv_store();
-    test_attention(1, 16, 1, 1);
-    test_attention(6, 48, 256, 1);
-    test_attention(6, 48, 256, 200);
+    test_attention(1, 1, 16, 1, 1);
+    test_attention(6, 6, 48, 256, 1);
+    test_attention(6, 6, 48, 256, 200);
+    test_attention(14, 2, 64, 256, 1);    // grouped-query attention, Qwen2.5-0.5B's layout
+    test_attention(14, 2, 64, 256, 200);
+    test_attention(8, 1, 32, 64, 37);     // multi-query attention
 
     CUDA_CHECK(cudaGetLastError());
     std::printf("\n%d check(s) failed\n", failures);

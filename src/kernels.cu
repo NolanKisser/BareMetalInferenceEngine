@@ -223,11 +223,14 @@ void launch_kv_store(float* cache, float* src, int seq_pos, int num_heads, int h
 
 
 // --- Scaled dot-product attention ---
-// One block per head. Each thread scores a share of the cached positions.
-__global__ void attention_scores_kernel(float* scores, float* q, float* k_cache, int head_dim, int max_seq_len, int seq_len) {
+// One block per query head. Each thread scores a share of the cached positions.
+// With grouped-query attention, heads_per_kv consecutive query heads share one
+// key/value head.
+__global__ void attention_scores_kernel(float* scores, float* q, float* k_cache, int head_dim, int max_seq_len, int seq_len, int heads_per_kv) {
     int head = blockIdx.x;
+    int kv_head = head / heads_per_kv;
     const float* query = q + head * head_dim;
-    const float* keys = k_cache + static_cast<size_t>(head) * max_seq_len * head_dim;
+    const float* keys = k_cache + static_cast<size_t>(kv_head) * max_seq_len * head_dim;
     float scale = rsqrtf(static_cast<float>(head_dim));
 
     for (int j = threadIdx.x; j < seq_len; j += blockDim.x) {
@@ -241,10 +244,10 @@ __global__ void attention_scores_kernel(float* scores, float* q, float* k_cache,
 }
 
 // One block per head. Each thread computes a share of the output elements.
-__global__ void attention_mix_kernel(float* out, float* weights, float* v_cache, int head_dim, int max_seq_len, int seq_len) {
+__global__ void attention_mix_kernel(float* out, float* weights, float* v_cache, int head_dim, int max_seq_len, int seq_len, int heads_per_kv) {
     int head = blockIdx.x;
     const float* head_weights = weights + head * seq_len;
-    const float* values = v_cache + static_cast<size_t>(head) * max_seq_len * head_dim;
+    const float* values = v_cache + static_cast<size_t>(head / heads_per_kv) * max_seq_len * head_dim;
 
     for (int d = threadIdx.x; d < head_dim; d += blockDim.x) {
         float sum = 0.0f;
@@ -255,10 +258,11 @@ __global__ void attention_mix_kernel(float* out, float* weights, float* v_cache,
     }
 }
 
-void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int head_dim, int max_seq_len, int seq_len, cudaStream_t stream) {
-    attention_scores_kernel<<<num_heads, kElementThreads, 0, stream>>>(scores, q, k_cache, head_dim, max_seq_len, seq_len);
+void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, int seq_len, cudaStream_t stream) {
+    const int heads_per_kv = num_heads / num_kv_heads;
+    attention_scores_kernel<<<num_heads, kElementThreads, 0, stream>>>(scores, q, k_cache, head_dim, max_seq_len, seq_len, heads_per_kv);
     CUDA_CHECK(cudaGetLastError());
     launch_softmax_batch(scores, seq_len, num_heads, seq_len, stream);
-    attention_mix_kernel<<<num_heads, kElementThreads, 0, stream>>>(out, scores, v_cache, head_dim, max_seq_len, seq_len);
+    attention_mix_kernel<<<num_heads, kElementThreads, 0, stream>>>(out, scores, v_cache, head_dim, max_seq_len, seq_len, heads_per_kv);
     CUDA_CHECK(cudaGetLastError());
 }

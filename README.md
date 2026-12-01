@@ -17,10 +17,10 @@ This project was designed as an educational, bare-metal approach to serving Larg
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/benchmarks-dark.svg">
-  <img alt="On tinyllama-15M, BareMetal generates 852 tokens per second and PyTorch 303, with identical tokens. On the matrix multiply kernel, PyTorch reaches 39,664 GFLOP/s and BareMetal 4,944 at size 4,096." src="docs/benchmarks-light.svg">
+  <img alt="On tinyllama-15M, BareMetal generates 911 tokens per second and PyTorch 313, with identical tokens. On the matrix multiply kernel, PyTorch reaches 39,212 GFLOP/s and BareMetal 4,853 at size 4,096." src="docs/benchmarks-light.svg">
 </picture>
 
-On `tinyllama-15M`, BareMetal generates tokens 2.8 times as fast as PyTorch with Hugging Face `transformers`, and both produce the same 100 tokens. PyTorch's multiply kernel is 8 times as fast at size 4096, so the lead probably comes from lower overhead per token, though this hasn't been profiled. Only this small model has been measured, and larger models spend more of each token in matrix multiplies, so the lead may shrink or reverse.
+On `tinyllama-15M`, BareMetal generates tokens 2.9 times as fast as PyTorch with Hugging Face `transformers`, and both produce the same 100 tokens. PyTorch's multiply kernel is 8 times as fast at size 4096, so the lead probably comes from lower overhead per token, though this hasn't been profiled. Only this small model has been compared with PyTorch, and larger models spend more of each token in matrix multiplies, so the lead may shrink or reverse. On the larger Qwen2.5 0.5B, BareMetal generates 86 tokens per second (11.6 ms per token); PyTorch has not been measured on it.
 
 See [Testing and Benchmarking](#testing-and-benchmarking) to reproduce these numbers.
 
@@ -30,7 +30,7 @@ The engine used to return all zeros, because only one stage did real work. It no
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/anim-trace-dark.svg">
-  <img alt="Animation of one token passing through 12 engine stages. Before, 1 stage did real work and logits were all zeros. After, 11 do, logits match Hugging Face, and 28 of 28 kernel checks pass. The tokenizer is still a placeholder." src="docs/anim-trace-light.svg">
+  <img alt="Animation of one token passing through 12 engine stages. Before, 1 stage did real work and logits were all zeros. After, 11 do, logits match Hugging Face, and 31 of 31 kernel checks pass. The tokenizer is still a placeholder." src="docs/anim-trace-light.svg">
 </picture>
 
 Those zeros meant that every word tied, so the old engine had no prediction to make. It now gives the same probabilities as Hugging Face.
@@ -44,7 +44,7 @@ Here is the output of both engines, slowed 40 times so you can follow it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/anim-race-dark.svg">
-  <img alt="Animation of both engines generating the same story, slowed 40 times. BareMetal finishes 100 tokens in 117 milliseconds and PyTorch in 330." src="docs/anim-race-light.svg">
+  <img alt="Animation of both engines generating the same story, slowed 40 times. BareMetal finishes 100 tokens in 110 milliseconds and PyTorch in 320." src="docs/anim-race-light.svg">
 </picture>
 
 ## Project Structure
@@ -110,6 +110,34 @@ Generation stops early at the end-of-sequence token. To pass token IDs and print
 
 The export writes `tokenizer.txt` only for SentencePiece-style tokenizers, like those of Llama 2 and TinyLlama. Llama 3's byte-level tokenizer is not supported yet, so the export skips it with a message and `--ids` still works.
 
+### Qwen2 Models from Ollama
+
+The engine also runs Qwen2 models, which add grouped-query attention and biases on the query, key and value projections. `scripts/export_gguf.py` converts a Qwen2 GGUF file, or a model pulled with [Ollama](https://ollama.com), to the same format. These steps use Qwen2.5 0.5B Instruct (Apache 2.0, 24 layers, 896 dimensions, 14 query heads sharing 2 key/value heads):
+
+```bash
+pip install gguf numpy regex
+
+# Download the unquantized model. The default tag is Q4_K_M, which the export does not support.
+ollama pull qwen2.5:0.5b-instruct-fp16
+
+# Convert it. The weights may be F16, F32, BF16, Q8_0 or Q4_0.
+python scripts/export_gguf.py qwen2.5:0.5b-instruct-fp16 models/qwen2.5-0.5b/export
+```
+
+The C++ tokenizer does not handle Qwen's byte-level BPE yet, so prompts are token IDs. `scripts/reference_qwen.py` is a NumPy implementation of the model that reads the same export. It tokenizes the prompt, prints the IDs, and generates greedily. With `--compare-ollama` it also checks its text against Ollama's at temperature 0:
+
+```bash
+python scripts/reference_qwen.py models/qwen2.5-0.5b/export --prompt "The capital of France is"     --compare-ollama qwen2.5:0.5b-instruct-fp16 --write-logits models/qwen2.5-0.5b/export/reference_logits.bin
+# Prompt token IDs: 785 6722 315 9625 374
+# Reference: ' Paris. It is the largest city in Europe and the third largest city in the world. It is'
+# Ollama:    ' Paris. It is the largest city in Europe and the third largest city in the world. It is'
+
+./build/Release/inference_engine.exe models/qwen2.5-0.5b/export 20 --ids 785 6722 315 9625 374
+# Generated token IDs: 12095 13 1084 374 279 7772 3283 304 4505 323 279 4843 7772 3283 304 279 1879 13 1084 374
+```
+
+The engine generates the same 20 tokens. To run the `logits` test against Qwen instead of TinyLlama, configure with `-DBAREMETAL_MODEL_DIR=models/qwen2.5-0.5b/export`. Its worst logit difference from the NumPy reference is 0.0003 over 25 positions.
+
 ## Testing and Benchmarking
 
 ### 1. Run the Checks
@@ -119,7 +147,7 @@ To also compare the engine with Hugging Face, write the reference files and then
 
 ```bash
 python scripts/reference_logits.py models/tinyllama-15M models/tinyllama-15M/export/reference_logits.bin
-python scripts/reference_tokens.py models/tinyllama-15M models/tinyllama-15M/export/tokenizer_reference.txt
+python scripts/reference_tokens.py models/tinyllama-15M models/tinyllama-15M/export/tokenizer_reference.txt 1000
 cmake -S . -B build
 ```
 
@@ -132,7 +160,7 @@ ctest --test-dir build -C Release -L gpu --output-on-failure
 
 GitHub CI compiles every target and runs the CPU checks. Its standard runners have no GPU, so run the GPU checks locally.
 
-The `tokenizer_reference` test encodes 1,023 texts and decodes 2,023 token sequences, and compares each result with Hugging Face `tokenizers`. The texts include spaces, tabs, newlines, accented letters, CJK, emoji and special tokens such as `</s>`. Most are random strings with a fixed seed. Every result matches.
+The `tokenizer_reference` test encodes 1,023 texts and decodes 2,023 token sequences, and compares each result with Hugging Face `tokenizers`. The texts include spaces, tabs, newlines, accented letters, CJK, emoji and special tokens such as `</s>`. Most are random strings with a fixed seed. Every result matches, with `tokenizers` 0.19.1 through 0.22.2. Hugging Face decodes an added token as its original text, so `[a, </s>, a]` becomes `a</s> a`, with no space before `</s>`.
 
 The `logits` test feeds a whole sequence through the engine, using the KV cache, and compares every logit at every position with the reference. With the default 45-token sequence, the largest difference is 0.00005 and the most likely next token always matches.
 
@@ -158,9 +186,9 @@ Results on an RTX 5080 with PyTorch 2.11.0, pooled from two runs in `benchmarks/
 
 | Workload | BareMetal | PyTorch |
 | --- | --- | --- |
-| Multiply two 256 x 256 matrices | 18 us | 24 us |
-| Multiply two 4096 x 4096 matrices | 27.8 ms | 3.5 ms |
-| 32 layers of vector x 4096 x 4096 matrix | 161 passes/s | 351 passes/s |
+| Multiply two 256 x 256 matrices | 19 us | 28 us |
+| Multiply two 4096 x 4096 matrices | 28.3 ms | 3.5 ms |
+| 32 layers of vector x 4096 x 4096 matrix | 159 passes/s | 344 passes/s |
 
 These numbers cover matrix multiplies only, so neither one is a token rate.
 
@@ -176,8 +204,8 @@ Results on an RTX 5080 with `tinyllama-15M`, pooled from two runs:
 
 | Engine | Tokens per second | Time per token |
 | --- | --- | --- |
-| BareMetal | 852 | 1.17 ms |
-| PyTorch 2.11.0 with `transformers` 5.22.1 and SDPA attention | 303 | 3.30 ms |
+| BareMetal | 911 | 1.10 ms |
+| PyTorch 2.11.0 with `transformers` 5.22.1 and SDPA attention | 313 | 3.20 ms |
 
 Both engines generated the same 100 tokens.
 
@@ -205,7 +233,7 @@ The server does not open a socket yet. It processes one simulated request throug
 
 ## Current Status
 
-The engine runs small Llama-architecture models, and its logits match Hugging Face `transformers`. It is still a work in progress.
+The engine runs small Llama-architecture models, and its logits match Hugging Face `transformers`. It also runs Qwen2 models exported from GGUF, matching a NumPy reference and Ollama's output. It is still a work in progress.
 
 | Component | Status |
 | --- | --- |
@@ -213,6 +241,6 @@ The engine runs small Llama-architecture models, and its logits match Hugging Fa
 | GEMM kernel | Works. Input and output must be separate buffers. |
 | RMSNorm, RoPE, softmax, SwiGLU and attention kernels | Work |
 | KV cache | Works |
-| Weight loading | Works for 32-bit float exports. Quantized weights are not supported. |
-| Tokenizer | BPE for SentencePiece-style tokenizers, matching Hugging Face. Llama 3's byte-level BPE is not supported. |
+| Weight loading | Works for 32-bit float exports. The GGUF export dequantizes Q8_0 and Q4_0 to 32-bit floats; other quantized types are not supported. |
+| Tokenizer | BPE for SentencePiece-style tokenizers, matching Hugging Face. Byte-level BPE (Llama 3, Qwen) is not supported in C++ yet; `scripts/reference_qwen.py` has a Python version. |
 | Server | Simulates one request. No socket is opened. |
