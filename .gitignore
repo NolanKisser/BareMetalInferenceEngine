@@ -3,3 +3,6 @@ build/
 
 # Downloaded weights and exports
 models/
+
+# Python bytecode
+__pycache__/
