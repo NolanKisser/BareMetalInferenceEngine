@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 476" width="900" height="476" role="img" aria-label="On tinyllama-15M, BareMetal generates 911 tokens per second and PyTorch 313, with identical tokens. On the matrix multiply kernel, PyTorch reaches 39,212 GFLOP/s and BareMetal 4,853 at size 4,096." font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 476" width="900" height="476" role="img" aria-label="On tinyllama-15M, BareMetal generates 899 tokens per second and PyTorch 316, with identical tokens. On the matrix multiply kernel, PyTorch reaches 39,212 GFLOP/s and BareMetal 4,853 at size 4,096." font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
 <rect x="0.5" y="0.5" width="899" height="475" rx="8" fill="#1a1a19" stroke="#383835"/>
-<text x="28.0" y="46.0" font-size="23" fill="#f0efec" text-anchor="start" font-weight="600">2.9× the token rate of PyTorch on a small Llama model</text>
+<text x="28.0" y="46.0" font-size="23" fill="#f0efec" text-anchor="start" font-weight="600">2.8× the token rate of PyTorch on a small Llama model</text>
 <text x="28.0" y="70.0" font-size="14" fill="#c3c2b7" text-anchor="start" font-weight="400">tinyllama-15M, greedy generation on one RTX 5080, median of 40 runs per engine</text>
 <rect x="28" y="94" width="16" height="4" rx="2" fill="#3987e5"/>
 <text x="50.0" y="100.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">BareMetal</text>
@@ -20,17 +20,17 @@
 <text x="368.0" y="336.0" font-size="12" fill="#a3a198" text-anchor="middle" font-weight="400">1,000</text>
 <rect x="29" y="182" width="338" height="20" fill="#1a1a19"/>
 <text x="34.0" y="198.0" font-size="13" fill="#f0efec" text-anchor="start" font-weight="500">BareMetal</text>
-<path fill="#3987e5" d="M28.0 204H333.9Q337.9 204 337.9 208V224Q337.9 228 333.9 228H28.0Z"/>
-<text x="345.9" y="221.0" font-size="15" fill="#f0efec" text-anchor="start" font-weight="600">911</text>
-<text x="104.0" y="198.0" font-size="12" fill="#c3c2b7" text-anchor="start" font-weight="400">1.10 ms per token</text>
+<path fill="#3987e5" d="M28.0 204H329.7Q333.7 204 333.7 208V224Q333.7 228 329.7 228H28.0Z"/>
+<text x="341.7" y="221.0" font-size="15" fill="#f0efec" text-anchor="start" font-weight="600">899</text>
+<text x="104.0" y="198.0" font-size="12" fill="#c3c2b7" text-anchor="start" font-weight="400">1.11 ms per token</text>
 <rect x="29" y="250" width="338" height="20" fill="#1a1a19"/>
 <text x="34.0" y="266.0" font-size="13" fill="#f0efec" text-anchor="start" font-weight="500">PyTorch</text>
-<path fill="#d95926" d="M28.0 272H130.3Q134.3 272 134.3 276V292Q134.3 296 130.3 296H28.0Z"/>
-<text x="142.3" y="289.0" font-size="15" fill="#f0efec" text-anchor="start" font-weight="600">313</text>
-<text x="104.0" y="266.0" font-size="12" fill="#c3c2b7" text-anchor="start" font-weight="400">3.20 ms per token</text>
+<path fill="#d95926" d="M28.0 272H131.5Q135.5 272 135.5 276V292Q135.5 296 131.5 296H28.0Z"/>
+<text x="143.5" y="289.0" font-size="15" fill="#f0efec" text-anchor="start" font-weight="600">316</text>
+<text x="104.0" y="266.0" font-size="12" fill="#c3c2b7" text-anchor="start" font-weight="400">3.16 ms per token</text>
 <text x="28.0" y="382.0" font-size="24" fill="#f0efec" text-anchor="start" font-weight="600">100 of 100</text>
 <text x="28.0" y="402.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">generated tokens identical</text>
-<text x="228.0" y="382.0" font-size="24" fill="#f0efec" text-anchor="start" font-weight="600">0.00005</text>
+<text x="228.0" y="382.0" font-size="24" fill="#f0efec" text-anchor="start" font-weight="600">0.00003</text>
 <text x="228.0" y="402.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">largest logit difference</text>
 <text x="476.0" y="138.0" font-size="16" fill="#f0efec" text-anchor="start" font-weight="600">Matrix multiply kernel</text>
 <text x="476.0" y="158.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">GFLOP/s, log scale. PyTorch's cuBLAS is 8.1× faster at 4,096</text>

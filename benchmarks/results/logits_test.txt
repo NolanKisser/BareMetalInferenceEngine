@@ -1,9 +1,8 @@
   position   0: token     1, worst logit error 0.000013
-  position   1: token  9038, worst logit error 0.000014
-  position   2: token  2501, worst logit error 0.000024
-  position  44: token 29991, worst logit error 0.000013
-PASS  logits at all 45 positions: worst error 0.000050, limit 0.010
-PASS  most likely next token: 0 of 45 positions differ
-PASS  reset, then the whole sequence in one call: worst error 0.000013
-
+  position   1: token  3118, worst logit error 0.000016
+  position   2: token  2462, worst logit error 0.000026
+  position  47: token   263, worst logit error 0.000018
+PASS  logits at all 48 positions: worst error 0.000033, limit 0.010
+PASS  most likely next token: 0 of 48 positions differ
+PASS  reset, then the whole sequence in one call: worst error 0.000018
 0 check(s) failed

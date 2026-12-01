@@ -47,11 +47,12 @@ STAGES = [
     ("Return logits", "crit", "All zeros", "good", "Real"),
 ]
 
-# Positions in reference_logits.bin where the model has more than one good answer.
+# Positions in reference_logits.bin where the model has more than one good answer,
+# with the text before each. Text that starts mid-story begins with an ellipsis.
 PREDICT = [
-    (9, "there was a little"),
-    (21, "She loved to play outside in the"),
-    (37, "she saw a big, red ball in the"),
+    (7, "One day, a small dragon"),
+    (14, "…Dara was walking in the"),
+    (43, "…inside the hole. She went"),
 ]
 
 
@@ -242,7 +243,7 @@ def draw_predict(theme, predictions, logit_error):
         cls = motion.window(start, end, 1, 0.3)
         if index:
             cls = "hide " + cls
-        prompt = f"…{context}"
+        prompt = context
         char_w = 10.2
         parts = [f'<text x="28" y="112" textLength="{len(prompt) * char_w:.1f}" lengthAdjust="spacingAndGlyphs" font-size="17" '
                  f'font-family="{MONO}" fill="{c["ink"]}">{escape(prompt)}</text>']
@@ -289,7 +290,7 @@ def draw_predict(theme, predictions, logit_error):
     body.append(text(28, y + 24, f"tinyllama-15M. Probabilities come from the Hugging Face reference. BareMetal's logits match it to within {logit_error}, too small to draw.", 12, c["muted"]))
     first_context, first_words, _ = predictions[0]
     label = (f"Animation of next-word predictions. Before, all logits were zero, so every word tied. After, the model continues "
-             f"“{first_context}” with “{first_words[0][0]}” at {first_words[0][1]:.1f}%.")
+             f"“{first_context.lstrip('…')}” with “{first_words[0][0]}” at {first_words[0][1]:.1f}%.")
     return svg(width, height, label, theme, motion, body)
 
 
@@ -322,7 +323,7 @@ def wrap_tokens(pieces, columns):
     return placed, line + 1
 
 
-def draw_race(theme, d, tokens, vocabulary):
+def draw_race(theme, d, prompt, tokens, vocabulary):
     c = THEMES[theme]
     slowdown = 40
     bm_total = d["bm_ms"] * d["token_count"] / 1000 * slowdown
@@ -331,7 +332,10 @@ def draw_race(theme, d, tokens, vocabulary):
     duration = start + pt_total + 3.2
     motion = Motion(duration, duration - 0.5)
 
-    pieces = [piece_text(vocabulary[token]) for token in tokens]
+    # The prompt is shown from the start, in a muted color; generated tokens appear as they are timed.
+    prompt_pieces = [piece_text(vocabulary[token]) for token in prompt if token != 1]
+    pieces = prompt_pieces + [piece_text(vocabulary[token]) for token in tokens]
+    prompt_text = "".join(prompt_pieces).strip()
     columns, char_w, line_h = 53, 7.25, 20
     placed, lines = wrap_tokens(pieces, columns)
     top = 170
@@ -340,7 +344,8 @@ def draw_race(theme, d, tokens, vocabulary):
 
     body = [
         text(28, 46, f"The same story, {ratio:.1f}× as fast", 23, c["ink"], weight=600),
-        text(28, 70, f"Both engines generate the same {d['token_count']} tokens. Slowed {slowdown}× so you can watch.", 14, c["ink2"]),
+        text(28, 70, (f"Both engines continue “{prompt_text}” with the same {d['token_count']} tokens. " if prompt_text
+                      else f"Both engines generate the same {d['token_count']} tokens. ") + f"Slowed {slowdown}× so you can watch.", 14, c["ink2"]),
     ]
     lanes = (
         ("BareMetal", 28, d["bm_ms"], bm_total, c["baremetal"]),
@@ -368,10 +373,14 @@ def draw_race(theme, d, tokens, vocabulary):
             if item is None or not item[2]:
                 continue
             line, column, word = item
-            at = start + total * (i + 1) / count
             length = len(word) * char_w
-            out.append(f'<text class="{motion.reveal(at)}" x="{x + column * char_w:.1f}" y="{top - 14 + line * line_h}" '
-                       f'textLength="{length:.1f}" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="{MONO}" fill="{c["ink"]}">{escape(word)}</text>')
+            generated = i - len(prompt_pieces)
+            if generated < 0:
+                css, colour = "", c["muted"]
+            else:
+                css, colour = f' class="{motion.reveal(start + total * (generated + 1) / count)}"', c["ink"]
+            out.append(f'<text{css} x="{x + column * char_w:.1f}" y="{top - 14 + line * line_h}" '
+                       f'textLength="{length:.1f}" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="{MONO}" fill="{colour}">{escape(word)}</text>')
         body.extend(out)
 
     y = height - 44
@@ -385,7 +394,8 @@ def draw_race(theme, d, tokens, vocabulary):
 def main():
     data = read_data()
     vocabulary = load_vocabulary()
-    tokens = json.loads((RESULTS / "tokens_baremetal_run1.json").read_text())["tokens"]
+    run = json.loads((RESULTS / "tokens_baremetal_run1.json").read_text())
+    tokens, prompt = run["tokens"], run.get("prompt", [1])
     predictions = load_predictions(vocabulary)
     kernel_output = (RESULTS / "kernel_tests.txt").read_text()
     checks_passed = len(re.findall(r"^PASS", kernel_output, re.M))
@@ -397,7 +407,7 @@ def main():
         files = {
             "anim-trace": draw_trace(theme, checks_passed),
             "anim-predict": draw_predict(theme, predictions, data["logit_error"]),
-            "anim-race": draw_race(theme, data, tokens, vocabulary),
+            "anim-race": draw_race(theme, data, prompt, tokens, vocabulary),
         }
         for name, content in files.items():
             path = OUTPUT / f"{name}-{theme}.svg"

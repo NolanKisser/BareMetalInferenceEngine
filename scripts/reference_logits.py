@@ -22,7 +22,7 @@ def main():
     if not 3 <= len(sys.argv) <= 5:
         sys.exit(__doc__)
     model_dir, output_path = sys.argv[1], sys.argv[2]
-    prompt = sys.argv[3] if len(sys.argv) > 3 else "Once upon a time"
+    prompt = sys.argv[3] if len(sys.argv) > 3 else "One day, a small dragon"
     new_tokens = int(sys.argv[4]) if len(sys.argv) > 4 else 40
 
     tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True)
