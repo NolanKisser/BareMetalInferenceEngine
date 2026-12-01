@@ -119,7 +119,7 @@ void check_small_tokenizer() {
     check(!has_eos, "an added token with no space before it is not matched, as in Hugging Face");
 
     check(tokenizer.decode({1, marker_a, bc}) == "abc", "decode drops added tokens and the leading space");
-    check(tokenizer.decode({marker_a, 2, marker_a}, false) == "a </s> a", "decode can keep added tokens, with a space before each");
+    check(tokenizer.decode({marker_a, 2, marker_a}, false) == "a</s> a", "decode can keep added tokens, without adding a space before them");
     check(tokenizer.decode({byte_token(0xC3), byte_token(0xBC)}) == "\xC3\xBC", "byte tokens decode to UTF-8");
     check(tokenizer.decode({byte_token(0xC3)}) == kReplacement, "an incomplete character decodes to U+FFFD");
     check(tokenizer.decode({byte_token(0xC3), a, byte_token(0xBC)}) == kReplacement + "a" + kReplacement,

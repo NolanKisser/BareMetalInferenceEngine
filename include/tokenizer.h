@@ -48,7 +48,6 @@ private:
     }
 
     std::vector<std::string> pieces_;
-    std::vector<std::string> decode_pieces_;  // pieces_, with added tokens normalized
     std::unordered_map<std::string, int> ids_;
     std::unordered_map<uint64_t, Merge> merges_;
     std::vector<AddedToken> added_;
