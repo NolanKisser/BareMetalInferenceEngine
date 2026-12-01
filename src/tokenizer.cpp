@@ -121,7 +121,6 @@ bool Tokenizer::load(const std::string& path) {
     if (parsed.unk_id_ >= 0 && !in_vocab(parsed.unk_id_)) return fail(path + " has an unknown-token id outside the vocabulary");
 
     parsed.special_.assign(parsed.pieces_.size(), false);
-    parsed.decode_pieces_ = parsed.pieces_;
     long long added_count = -1;
     if (!(file >> key >> added_count) || key != "added" || added_count < 0) return fail(path + " does not list its added tokens");
     for (long long i = 0; i < added_count; ++i) {
@@ -134,9 +133,9 @@ bool Tokenizer::load(const std::string& path) {
         }
         token.special = special == 1;
         parsed.special_[token.id] = token.special;
-        // Hugging Face decodes an added token as its normalized text, so </s>
-        // comes out as " </s>". Encoding still uses the original piece.
-        parsed.decode_pieces_[token.id] = token.match;
+        // Hugging Face decodes an added token as its original text, with no space
+        // marker in front, so [a, </s>, a] comes out as "a</s> a". Only encoding
+        // matches the normalized text.
         parsed.added_.push_back(std::move(token));
     }
 
@@ -313,7 +312,7 @@ std::string Tokenizer::decode(const std::vector<int>& tokens, bool skip_special)
             continue;
         }
         flush_bytes();
-        const std::string& piece = decode_pieces_[id];
+        const std::string& piece = pieces_[id];
         for (size_t pos = 0; pos < piece.size();) {
             if (piece.compare(pos, kSpaceMarker.size(), kSpaceMarker) == 0) {
                 text += ' ';
