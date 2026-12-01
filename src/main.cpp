@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
 
         auto allocator = std::make_shared<MemoryAllocator>();
         allocator->allocate_and_copy_weights(loader.get_tensors());
-        auto kv_cache = std::make_shared<KVCache>(1, config.max_seq_len, config.num_layers, config.num_heads, config.head_dim());
+        auto kv_cache = std::make_shared<KVCache>(1, config.max_seq_len, config.num_layers, config.num_kv_heads, config.head_dim());
         ExecutionEngine engine(allocator, kv_cache, config);
 
         std::vector<float> logits = engine.forward(prompt);

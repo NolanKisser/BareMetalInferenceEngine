@@ -110,6 +110,34 @@ Generation stops early at the end-of-sequence token. To pass token IDs and print
 
 The export writes `tokenizer.txt` only for SentencePiece-style tokenizers, like those of Llama 2 and TinyLlama. Llama 3's byte-level tokenizer is not supported yet, so the export skips it with a message and `--ids` still works.
 
+### Qwen2 Models from Ollama
+
+The engine also runs Qwen2 models, which add grouped-query attention and biases on the query, key and value projections. `scripts/export_gguf.py` converts a Qwen2 GGUF file, or a model pulled with [Ollama](https://ollama.com), to the same format. These steps use Qwen2.5 0.5B Instruct (Apache 2.0, 24 layers, 896 dimensions, 14 query heads sharing 2 key/value heads):
+
+```bash
+pip install gguf numpy regex
+
+# Download the unquantized model. The default tag is Q4_K_M, which the export does not support.
+ollama pull qwen2.5:0.5b-instruct-fp16
+
+# Convert it. The weights may be F16, F32, BF16, Q8_0 or Q4_0.
+python scripts/export_gguf.py qwen2.5:0.5b-instruct-fp16 models/qwen2.5-0.5b/export
+```
+
+The C++ tokenizer does not handle Qwen's byte-level BPE yet, so prompts are token IDs. `scripts/reference_qwen.py` is a NumPy implementation of the model that reads the same export. It tokenizes the prompt, prints the IDs, and generates greedily. With `--compare-ollama` it also checks its text against Ollama's at temperature 0:
+
+```bash
+python scripts/reference_qwen.py models/qwen2.5-0.5b/export --prompt "The capital of France is"     --compare-ollama qwen2.5:0.5b-instruct-fp16 --write-logits models/qwen2.5-0.5b/export/reference_logits.bin
+# Prompt token IDs: 785 6722 315 9625 374
+# Reference: ' Paris. It is the largest city in Europe and the third largest city in the world. It is'
+# Ollama:    ' Paris. It is the largest city in Europe and the third largest city in the world. It is'
+
+./build/Release/inference_engine.exe models/qwen2.5-0.5b/export 20 --ids 785 6722 315 9625 374
+# Generated token IDs: 12095 13 1084 374 279 7772 3283 304 4505 323 279 4843 7772 3283 304 279 1879 13 1084 374
+```
+
+The engine generates the same 20 tokens. To run the `logits` test against Qwen instead of TinyLlama, configure with `-DBAREMETAL_MODEL_DIR=models/qwen2.5-0.5b/export`. Its worst logit difference from the NumPy reference is 0.0003 over 25 positions.
+
 ## Testing and Benchmarking
 
 ### 1. Run the Checks
@@ -205,7 +233,7 @@ The server does not open a socket yet. It processes one simulated request throug
 
 ## Current Status
 
-The engine runs small Llama-architecture models, and its logits match Hugging Face `transformers`. It is still a work in progress.
+The engine runs small Llama-architecture models, and its logits match Hugging Face `transformers`. It also runs Qwen2 models exported from GGUF, matching a NumPy reference and Ollama's output. It is still a work in progress.
 
 | Component | Status |
 | --- | --- |
@@ -213,6 +241,6 @@ The engine runs small Llama-architecture models, and its logits match Hugging Fa
 | GEMM kernel | Works. Input and output must be separate buffers. |
 | RMSNorm, RoPE, softmax, SwiGLU and attention kernels | Work |
 | KV cache | Works |
-| Weight loading | Works for 32-bit float exports. Quantized weights are not supported. |
-| Tokenizer | BPE for SentencePiece-style tokenizers, matching Hugging Face. Llama 3's byte-level BPE is not supported. |
+| Weight loading | Works for 32-bit float exports. The GGUF export dequantizes Q8_0 and Q4_0 to 32-bit floats; other quantized types are not supported. |
+| Tokenizer | BPE for SentencePiece-style tokenizers, matching Hugging Face. Byte-level BPE (Llama 3, Qwen) is not supported in C++ yet; `scripts/reference_qwen.py` has a Python version. |
 | Server | Simulates one request. No socket is opened. |

@@ -17,6 +17,9 @@ ExecutionEngine::ExecutionEngine(std::shared_ptr<MemoryAllocator> allocator, std
             weight(prefix + "self_attn.q_proj.weight"),
             weight(prefix + "self_attn.k_proj.weight"),
             weight(prefix + "self_attn.v_proj.weight"),
+            optional_weight(prefix + "self_attn.q_proj.bias", config_.dim),
+            optional_weight(prefix + "self_attn.k_proj.bias", config_.kv_dim()),
+            optional_weight(prefix + "self_attn.v_proj.bias", config_.kv_dim()),
             weight(prefix + "self_attn.o_proj.weight"),
             weight(prefix + "post_attention_layernorm.weight"),
             weight(prefix + "mlp.gate_proj.weight"),
@@ -30,8 +33,8 @@ ExecutionEngine::ExecutionEngine(std::shared_ptr<MemoryAllocator> allocator, std
     hidden_ = new_buffer(dim);
     normed_ = new_buffer(dim);
     q_ = new_buffer(dim);
-    k_ = new_buffer(dim);
-    v_ = new_buffer(dim);
+    k_ = new_buffer(config_.kv_dim());
+    v_ = new_buffer(config_.kv_dim());
     attention_out_ = new_buffer(dim);
     scores_ = new_buffer(static_cast<size_t>(config_.num_heads) * kv_cache_->get_max_seq_len());
     projected_ = new_buffer(dim);
@@ -46,6 +49,14 @@ ExecutionEngine::~ExecutionEngine() {}
 float* ExecutionEngine::weight(const std::string& name) const {
     float* tensor = static_cast<float*>(allocator_->get_device_tensor(name));
     if (!tensor) throw std::runtime_error("Model is missing tensor " + name);
+    return tensor;
+}
+
+float* ExecutionEngine::optional_weight(const std::string& name, size_t elements) const {
+    float* tensor = static_cast<float*>(allocator_->get_device_tensor(name));
+    if (tensor && allocator_->get_tensor_bytes(name) != elements * sizeof(float)) {
+        throw std::runtime_error("Tensor " + name + " does not have " + std::to_string(elements) + " elements");
+    }
     return tensor;
 }
 
@@ -90,6 +101,8 @@ void ExecutionEngine::run_layers(int token) {
     const int dim = config_.dim;
     const int hidden_dim = config_.hidden_dim;
     const int heads = config_.num_heads;
+    const int kv_heads = config_.num_kv_heads;
+    const int kv_dim = config_.kv_dim();
     const int head_dim = config_.head_dim();
     const int max_seq_len = kv_cache_->get_max_seq_len();
     const int seq_pos = kv_cache_->get_current_seq_pos();
@@ -108,12 +121,15 @@ void ExecutionEngine::run_layers(int token) {
         // Attention, with a residual connection
         launch_rms_norm(normed_, hidden_, w.attention_norm, dim, eps);
         launch_gemm(q_, normed_, w.q_proj, 1, dim, dim);
-        launch_gemm(k_, normed_, w.k_proj, 1, dim, dim);
-        launch_gemm(v_, normed_, w.v_proj, 1, dim, dim);
-        launch_rope(q_, k_, seq_pos, head_dim, heads, heads, config_.rope_theta);
-        launch_kv_store(k_cache, k_, seq_pos, heads, head_dim, max_seq_len);
-        launch_kv_store(v_cache, v_, seq_pos, heads, head_dim, max_seq_len);
-        launch_attention(attention_out_, q_, k_cache, v_cache, scores_, heads, head_dim, max_seq_len, seq_pos + 1);
+        launch_gemm(k_, normed_, w.k_proj, 1, kv_dim, dim);
+        launch_gemm(v_, normed_, w.v_proj, 1, kv_dim, dim);
+        if (w.q_bias) launch_add(q_, q_, w.q_bias, dim);
+        if (w.k_bias) launch_add(k_, k_, w.k_bias, kv_dim);
+        if (w.v_bias) launch_add(v_, v_, w.v_bias, kv_dim);
+        launch_rope(q_, k_, seq_pos, head_dim, heads, kv_heads, config_.rope_theta);
+        launch_kv_store(k_cache, k_, seq_pos, kv_heads, head_dim, max_seq_len);
+        launch_kv_store(v_cache, v_, seq_pos, kv_heads, head_dim, max_seq_len);
+        launch_attention(attention_out_, q_, k_cache, v_cache, scores_, heads, kv_heads, head_dim, max_seq_len, seq_pos + 1);
         launch_gemm(projected_, attention_out_, w.o_proj, 1, dim, dim);
         launch_add(hidden_, hidden_, projected_, dim);
 

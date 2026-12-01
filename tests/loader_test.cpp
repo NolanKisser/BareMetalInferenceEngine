@@ -53,6 +53,7 @@ int main() {
         check(config.dim == 8 && config.hidden_dim == 16 && config.vocab_size == 10 && config.num_layers == 1 &&
                   config.num_heads == 2 && config.max_seq_len == 32 && config.head_dim() == 4,
               "reads the model settings");
+        check(config.num_kv_heads == 2, "uses num_heads for num_kv_heads when the export leaves it out");
         const auto& tensors = loader.get_tensors();
         const float* second = tensors.size() == 2 ? static_cast<const float*>(tensors[1]->data) : nullptr;
         check(second && tensors[1]->name == "second" && tensors[1]->shape == std::vector<int>({2, 2}) && second[0] == 3 && second[3] == 6,
@@ -66,6 +67,13 @@ int main() {
     check(!loads(dir, settings + "tensors 1\nfirst 16 16 2 2\n", weights), "rejects a tensor past the end of the file");
     check(!loads(dir, settings + "tensors 2\nfirst 0 4 1 1\n", weights), "rejects a truncated tensor list");
     check(!loads(dir, settings + "tensors 2\nfirst 0 4 1 1\nfirst 4 4 1 1\n", weights), "rejects a repeated tensor name");
+
+    ModelLoader grouped;
+    write_export(dir, settings + "num_kv_heads 1\ntensors 1\nfirst 0 4 1 1\n", weights);
+    check(grouped.load(dir.string()) && grouped.get_config().num_kv_heads == 1 && grouped.get_config().kv_dim() == 4,
+          "reads num_kv_heads for grouped-query attention");
+    check(!loads(dir, settings + "num_kv_heads 3\ntensors 1\nfirst 0 4 1 1\n", weights),
+          "rejects a head count that is not a multiple of num_kv_heads");
 
     std::string odd_head = settings;
     odd_head.replace(odd_head.find("dim 8"), 5, "dim 6");

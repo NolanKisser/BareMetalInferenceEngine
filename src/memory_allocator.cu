@@ -37,3 +37,8 @@ void* MemoryAllocator::get_device_tensor(const std::string& name) const {
     }
     return nullptr;
 }
+
+size_t MemoryAllocator::get_tensor_bytes(const std::string& name) const {
+    auto it = device_weights_.find(name);
+    return it != device_weights_.end() ? it->second->size() : 0;
+}

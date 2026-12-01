@@ -36,8 +36,10 @@ void launch_add(float* out, float* a, float* b, int size, cudaStream_t stream = 
 void launch_kv_store(float* cache, float* src, int seq_pos, int num_heads, int head_dim, int max_seq_len, cudaStream_t stream = 0);
 
 // 8. Scaled dot-product attention for one query per head, over the first seq_len
-// cached positions. out and q are [num_heads x head_dim]. scores is scratch space
-// of at least [num_heads x seq_len]. out must not alias q or the caches.
-void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int head_dim, int max_seq_len, int seq_len, cudaStream_t stream = 0);
+// cached positions. out and q are [num_heads x head_dim]; the caches hold
+// num_kv_heads heads, and num_heads must be a multiple of num_kv_heads (grouped-query
+// attention: query head h reads cache head h / (num_heads / num_kv_heads)).
+// scores is scratch space of at least [num_heads x seq_len]. out must not alias q or the caches.
+void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, int seq_len, cudaStream_t stream = 0);
 
 #endif // KERNELS_CUH
