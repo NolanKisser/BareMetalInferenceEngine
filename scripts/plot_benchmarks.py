@@ -44,6 +44,9 @@ def read_data():
     gemm_bm, gemm_pt = load("baremetal"), load("pytorch")
 
     tokens = [result["tokens"] for result in token_bm + token_pt]
+    prompts = [result.get("prompt", [1]) for result in token_bm + token_pt]
+    if any(prompt != prompts[0] for prompt in prompts):
+        sys.exit("The engines started from different prompts, so their speeds are not comparable.")
     if any(sequence != tokens[0] for sequence in tokens):
         sys.exit("The engines generated different tokens, so their speeds are not comparable.")
     devices = {result["device"] for result in token_bm + token_pt + gemm_bm + gemm_pt}

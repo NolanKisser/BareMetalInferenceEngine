@@ -4,6 +4,7 @@
 #include <exception>
 #include <iostream>
 #include <memory>
+#include <string>
 #include <vector>
 #include "weights.h"
 #include "memory_allocator.h"
@@ -13,15 +14,32 @@
 // Measures greedy generation with the KV cache, one token at a time.
 // benchmarks/pytorch_tokens.py runs the same workload and writes the same JSON layout.
 //
-// Usage: benchmark <model_dir> [output.json]
+// Usage: benchmark <model_dir> [output.json] [--prompt-ids <id> ...]
+//
+// Generation starts from the prompt, which defaults to the start token 1. All but
+// the prompt's last token are fed in before the clock starts, so only the
+// generated tokens are timed.
 int main(int argc, char** argv) {
-    if (argc != 2 && argc != 3) {
-        std::cerr << "Usage: benchmark <model_dir> [output.json]" << std::endl;
+    const char* usage = "Usage: benchmark <model_dir> [output.json] [--prompt-ids <id> ...]";
+    if (argc < 2) {
+        std::cerr << usage << std::endl;
         return 1;
     }
     std::cout << "--- BareMetal Inference Engine Benchmark ---" << std::endl;
 
     try {
+        std::string output_path;
+        std::vector<int> prompt;
+        int arg = 2;
+        if (arg < argc && std::string(argv[arg]) != "--prompt-ids") output_path = argv[arg++];
+        if (arg < argc) {
+            if (std::string(argv[arg]) != "--prompt-ids" || arg + 1 >= argc) {
+                std::cerr << usage << std::endl;
+                return 1;
+            }
+            for (++arg; arg < argc; ++arg) prompt.push_back(std::stoi(argv[arg]));
+        }
+
         ModelLoader loader;
         if (!loader.load(argv[1])) return 1;
         const ModelConfig& config = loader.get_config();
@@ -35,7 +53,9 @@ int main(int argc, char** argv) {
             return static_cast<int>(std::max_element(logits.begin(), logits.end()) - logits.begin());
         };
         const int bos_token = 1;
-        const int generated_tokens = std::min(100, config.max_seq_len);
+        if (prompt.empty()) prompt = {bos_token};
+        const std::vector<int> prefill(prompt.begin(), prompt.end() - 1);
+        const int generated_tokens = std::min(100, config.max_seq_len - static_cast<int>(prefill.size()));
         const int repetitions = 20;
 
         // Warm up: first launches pay for context setup and module loading
@@ -48,7 +68,8 @@ int main(int argc, char** argv) {
         for (int rep = 0; rep < repetitions; ++rep) {
             // forward() copies the logits back to the host, which waits for the GPU,
             // so the host clock covers all of the work.
-            token = bos_token;
+            if (!prefill.empty()) engine.forward(prefill);
+            token = prompt.back();
             const auto start = std::chrono::steady_clock::now();
             for (int i = 0; i < generated_tokens; ++i) {
                 token = next_token(engine.forward({token}));
@@ -69,22 +90,24 @@ int main(int argc, char** argv) {
         std::cout << "Latency / Token: " << elapsed_s * 1000.0 / generated_tokens << " ms" << std::endl;
         std::cout << "Tokens / Sec: " << generated_tokens / elapsed_s << " t/s" << std::endl;
 
-        if (argc == 3) {
+        if (!output_path.empty()) {
             cudaDeviceProp device{};
             CUDA_CHECK(cudaGetDeviceProperties(&device, 0));
-            FILE* file = std::fopen(argv[2], "w");
+            FILE* file = std::fopen(output_path.c_str(), "w");
             if (!file) {
-                std::cerr << "Cannot write " << argv[2] << std::endl;
+                std::cerr << "Cannot write " << output_path << std::endl;
                 return 1;
             }
             std::fprintf(file, "{\n  \"engine\": \"baremetal\",\n  \"device\": \"%s\",\n  \"generated_tokens\": %d,\n", device.name, generated_tokens);
             std::fprintf(file, "  \"median_s\": %.9f,\n  \"tokens_per_s\": %.3f,\n  \"samples\": [", elapsed_s, generated_tokens / elapsed_s);
             for (size_t i = 0; i < samples.size(); ++i) std::fprintf(file, "%s%.9f", i ? ", " : "", samples[i]);
+            std::fprintf(file, "],\n  \"prompt\": [");
+            for (size_t i = 0; i < prompt.size(); ++i) std::fprintf(file, "%s%d", i ? ", " : "", prompt[i]);
             std::fprintf(file, "],\n  \"tokens\": [");
             for (size_t i = 0; i < tokens.size(); ++i) std::fprintf(file, "%s%d", i ? ", " : "", tokens[i]);
             std::fprintf(file, "]\n}\n");
             std::fclose(file);
-            std::cout << "Wrote " << argv[2] << std::endl;
+            std::cout << "Wrote " << output_path << std::endl;
         }
     } catch (const std::exception& error) {
         std::cerr << "Error: " << error.what() << std::endl;

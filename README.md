@@ -17,10 +17,10 @@ This project was designed as an educational, bare-metal approach to serving Larg
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/benchmarks-dark.svg">
-  <img alt="On tinyllama-15M, BareMetal generates 911 tokens per second and PyTorch 313, with identical tokens. On the matrix multiply kernel, PyTorch reaches 39,212 GFLOP/s and BareMetal 4,853 at size 4,096." src="docs/benchmarks-light.svg">
+  <img alt="On tinyllama-15M, BareMetal generates 899 tokens per second and PyTorch 316, with identical tokens. On the matrix multiply kernel, PyTorch reaches 39,212 GFLOP/s and BareMetal 4,853 at size 4,096." src="docs/benchmarks-light.svg">
 </picture>
 
-On `tinyllama-15M`, BareMetal generates tokens 2.9 times as fast as PyTorch with Hugging Face `transformers`, and both produce the same 100 tokens. PyTorch's multiply kernel is 8 times as fast at size 4096, so the lead probably comes from lower overhead per token, though this hasn't been profiled. Only this small model has been compared with PyTorch, and larger models spend more of each token in matrix multiplies, so the lead may shrink or reverse. On the larger Qwen2.5 0.5B, BareMetal generates 86 tokens per second (11.6 ms per token); PyTorch has not been measured on it.
+On `tinyllama-15M`, BareMetal generates tokens 2.8 times as fast as PyTorch with Hugging Face `transformers`, and both continue "One day, a small dragon" with the same 100 tokens. PyTorch's multiply kernel is 8 times as fast at size 4096, so the lead probably comes from lower overhead per token, though this hasn't been profiled. Only this small model has been compared with PyTorch, and larger models spend more of each token in matrix multiplies, so the lead may shrink or reverse. On the larger Qwen2.5 0.5B, BareMetal generates 86 tokens per second (11.6 ms per token); PyTorch has not been measured on it.
 
 See [Testing and Benchmarking](#testing-and-benchmarking) to reproduce these numbers.
 
@@ -37,14 +37,14 @@ Those zeros meant that every word tied, so the old engine had no prediction to m
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/anim-predict-dark.svg">
-  <img alt="Animation of next-word predictions. Before, all logits were zero, so every word tied. After, the model continues there was a little with girl at 64.0 percent." src="docs/anim-predict-light.svg">
+  <img alt="Animation of next-word predictions. Before, all logits were zero, so every word tied. After, the model continues One day, a small dragon with named at 48.2 percent." src="docs/anim-predict-light.svg">
 </picture>
 
 Here is the output of both engines, slowed 40 times so you can follow it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/anim-race-dark.svg">
-  <img alt="Animation of both engines generating the same story, slowed 40 times. BareMetal finishes 100 tokens in 110 milliseconds and PyTorch in 320." src="docs/anim-race-light.svg">
+  <img alt="Animation of both engines generating the same story, slowed 40 times. BareMetal finishes 100 tokens in 111 milliseconds and PyTorch in 316." src="docs/anim-race-light.svg">
 </picture>
 
 ## Project Structure
@@ -98,14 +98,15 @@ hf download nickypro/tinyllama-15M model.safetensors config.json tokenizer.json 
 # Convert the weights and tokenizer to the engine's format
 python scripts/export_llama.py models/tinyllama-15M models/tinyllama-15M/export
 
-# Generate 40 tokens from "Once upon a time"
-./build/Release/inference_engine.exe models/tinyllama-15M/export 40 "Once upon a time"
+# Generate 40 tokens from "One day, a small dragon"
+./build/Release/inference_engine.exe models/tinyllama-15M/export 40 "One day, a small dragon"
+# One day, a small dragon named Dara was walking in the forest. She saw a big tree with a hole in it. Dara was curious and wanted to see what was inside the hole. She went closer and saw a
 ```
 
 Generation stops early at the end-of-sequence token. To pass token IDs and print token IDs instead, use `--ids`:
 
 ```bash
-./build/Release/inference_engine.exe models/tinyllama-15M/export 40 --ids 1 9038 2501 263 931
+./build/Release/inference_engine.exe models/tinyllama-15M/export 40 --ids 1 3118 2462 29892 263 2319 8338 265
 ```
 
 The export writes `tokenizer.txt` only for SentencePiece-style tokenizers, like those of Llama 2 and TinyLlama. Llama 3's byte-level tokenizer is not supported yet, so the export skips it with a message and `--ids` still works.
@@ -162,7 +163,7 @@ GitHub CI compiles every target and runs the CPU checks. Its standard runners ha
 
 The `tokenizer_reference` test encodes 1,023 texts and decodes 2,023 token sequences, and compares each result with Hugging Face `tokenizers`. The texts include spaces, tabs, newlines, accented letters, CJK, emoji and special tokens such as `</s>`. Most are random strings with a fixed seed. Every result matches, with `tokenizers` 0.19.1 through 0.22.2. Hugging Face decodes an added token as its original text, so `[a, </s>, a]` becomes `a</s> a`, with no space before `</s>`.
 
-The `logits` test feeds a whole sequence through the engine, using the KV cache, and compares every logit at every position with the reference. With the default 45-token sequence, the largest difference is 0.00005 and the most likely next token always matches.
+The `logits` test feeds a whole sequence through the engine, using the KV cache, and compares every logit at every position with the reference. With the default 48-token sequence, which starts from "One day, a small dragon", the largest difference is 0.00003 and the most likely next token always matches.
 
 ### 2. Benchmark the GEMM Kernel Against PyTorch
 `gemm_bench` and `benchmarks/pytorch_gemm.py` run the same matrix multiplies on the same GPU and write their results as JSON.
@@ -193,19 +194,19 @@ Results on an RTX 5080 with PyTorch 2.11.0, pooled from two runs in `benchmarks/
 These numbers cover matrix multiplies only, so neither one is a token rate.
 
 ### 3. Benchmark Token Generation Against PyTorch
-`benchmark` and `benchmarks/pytorch_tokens.py` generate 100 tokens greedily from the same start token, one at a time with a KV cache, and copy the logits to the host for every token. Each one times 20 repetitions and writes the results as JSON, including the tokens it generated.
+`benchmark` and `benchmarks/pytorch_tokens.py` generate 100 tokens greedily from the same prompt, one at a time with a KV cache, and copy the logits to the host for every token. The prompt, "One day, a small dragon" as token IDs, is fed in before the clock starts; without `--prompt-ids` both start from the start token alone. Each one times 20 repetitions and writes the results as JSON, including the prompt and the tokens it generated.
 
 ```bash
-./build/Release/benchmark.exe models/tinyllama-15M/export benchmarks/results/tokens_baremetal_run1.json
-~/venvs/torch-cu128/Scripts/python.exe benchmarks/pytorch_tokens.py models/tinyllama-15M benchmarks/results/tokens_pytorch_run1.json
+./build/Release/benchmark.exe models/tinyllama-15M/export benchmarks/results/tokens_baremetal_run1.json --prompt-ids 1 3118 2462 29892 263 2319 8338 265
+~/venvs/torch-cu128/Scripts/python.exe benchmarks/pytorch_tokens.py models/tinyllama-15M benchmarks/results/tokens_pytorch_run1.json --prompt-ids 1 3118 2462 29892 263 2319 8338 265
 ```
 
 Results on an RTX 5080 with `tinyllama-15M`, pooled from two runs:
 
 | Engine | Tokens per second | Time per token |
 | --- | --- | --- |
-| BareMetal | 911 | 1.10 ms |
-| PyTorch 2.11.0 with `transformers` 5.22.1 and SDPA attention | 313 | 3.20 ms |
+| BareMetal | 899 | 1.11 ms |
+| PyTorch 2.11.0 with `transformers` 5.22.1 and SDPA attention | 316 | 3.16 ms |
 
 Both engines generated the same 100 tokens.
 
