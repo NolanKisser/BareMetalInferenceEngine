@@ -114,9 +114,55 @@ __global__ void gemm_kernel(float* C, float* A, float* B, int M, int N, int K) {
 }
 
 void launch_gemm(float* C, float* A, float* B, int M, int N, int K, cudaStream_t stream) {
+    // With one row, all but one row of threads in each tile would sit idle.
+    if (M == 1) {
+        launch_gemv(C, A, B, N, K, stream);
+        return;
+    }
     dim3 threads(TILE_SIZE, TILE_SIZE);
     dim3 blocks((N + TILE_SIZE - 1) / TILE_SIZE, (M + TILE_SIZE - 1) / TILE_SIZE);
     gemm_kernel<<<blocks, threads, 0, stream>>>(C, A, B, M, N, K);
+    CUDA_CHECK(cudaGetLastError());
+}
+
+
+// --- GEMV ---
+// y = x * W for a row vector x [K] and W [K x N]: every matrix multiply in
+// token-by-token decoding, which is limited by how fast W can be read. A block
+// covers 32 adjacent columns. Each warp reads 32 consecutive floats of one row
+// of W per step, a single coalesced 128-byte read, and the block's 32 warps
+// split K between them.
+static const int kGemvColumns = 32;  // must equal warpSize: one warp spans the columns
+static const int kGemvSlices = 32;   // must equal warpSize: one warp reduces the slices
+
+__global__ void __launch_bounds__(kGemvColumns * kGemvSlices)
+gemv_kernel(float* __restrict__ y, const float* __restrict__ x, const float* __restrict__ W, int N, int K) {
+    // Padded by one so that the transposed read below does not hit the same bank.
+    __shared__ float partial[kGemvSlices][kGemvColumns + 1];
+    const int lane = threadIdx.x;
+    const int slice = threadIdx.y;
+    const int col = blockIdx.x * kGemvColumns + lane;
+
+    float sum = 0.0f;
+    if (col < N) {
+        #pragma unroll 4
+        for (int k = slice; k < K; k += kGemvSlices) {
+            sum += x[k] * W[static_cast<size_t>(k) * N + col];
+        }
+    }
+    partial[slice][lane] = sum;
+    __syncthreads();
+
+    // Warp `slice` now adds up column `slice` across all of the slices.
+    const float total = warp_reduce<SumOp>(partial[lane][slice]);
+    const int out_col = blockIdx.x * kGemvColumns + slice;
+    if (lane == 0 && out_col < N) y[out_col] = total;
+}
+
+void launch_gemv(float* y, const float* x, const float* W, int N, int K, cudaStream_t stream) {
+    dim3 threads(kGemvColumns, kGemvSlices);
+    dim3 blocks((N + kGemvColumns - 1) / kGemvColumns);
+    gemv_kernel<<<blocks, threads, 0, stream>>>(y, x, W, N, K);
     CUDA_CHECK(cudaGetLastError());
 }
 

@@ -69,6 +69,17 @@ void test_gemm(int m, int n, int k) {
            download(dc, static_cast<size_t>(m) * n), reference_gemm(a, b, m, n, k));
 }
 
+void test_gemv(int n, int k) {
+    const auto x = random_floats(k);
+    const auto w = random_floats(static_cast<size_t>(k) * n);
+    DeviceBuffer<float> dx(k), dw(static_cast<size_t>(k) * n), dy(n);
+    upload(dx, x);
+    upload(dw, w);
+    launch_gemv(dy.get(), dx.get(), dw.get(), n, k);
+    report("gemv " + std::to_string(k) + " * " + std::to_string(k) + "x" + std::to_string(n),
+           download(dy, n), reference_gemm(x, w, 1, n, k));
+}
+
 void test_rms_norm(int size) {
     const auto in = random_floats(size);
     const auto weight = random_floats(size, 0.5f, 1.5f);
@@ -266,7 +277,16 @@ int main() {
     test_gemm(128, 128, 128);
     test_gemm(3, 5, 7);
     test_gemm(17, 33, 65);
-    test_gemm(1, 4096, 4096);
+    test_gemm(1, 4096, 4096);  // runs the gemv kernel
+    test_gemm(2, 4096, 4096);
+    test_gemv(1, 1);
+    test_gemv(33, 7);          // fewer rows than the block has slices
+    test_gemv(31, 65);         // a partial block of columns
+    test_gemv(288, 288);       // tinyllama-15M's attention projections
+    test_gemv(32000, 288);     // tinyllama-15M's output layer
+    test_gemv(896, 896);       // Qwen2.5-0.5B's attention projections
+    test_gemv(4864, 896);      // Qwen2.5-0.5B's feed-forward, up
+    test_gemv(896, 4864);      // Qwen2.5-0.5B's feed-forward, down
     test_rms_norm(64);
     test_rms_norm(256);
     test_rms_norm(300);

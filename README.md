@@ -10,7 +10,7 @@ This project was designed as an educational, bare-metal approach to serving Larg
 - **Direct Weight Loading**: Maps raw binary tensor files straight into host memory.
 - **VRAM Memory Management**: Custom RAII wrappers for `cudaMalloc` and device pointer lifecycle handling.
 - **Static KV Caching**: Pre-allocates Keys and Values in VRAM based on the maximum sequence length to dramatically speed up token generation.
-- **Custom CUDA Kernels**: Hand-written block-tiled `__global__` kernels for RMSNorm, RoPE, Matrix Multiplication (GEMM), and SwiGLU activations.
+- **Custom CUDA Kernels**: Hand-written block-tiled `__global__` kernels for RMSNorm, RoPE, Matrix Multiplication (GEMM), and SwiGLU activations, plus a matrix-vector kernel for decoding one token at a time.
 - **Dependency-Free API**: A bare-bones POSIX/Winsock server endpoint to accept inference requests.
 
 ## Performance
@@ -191,7 +191,7 @@ Results on an RTX 5080 with PyTorch 2.11.0, pooled from two runs in `benchmarks/
 | Multiply two 4096 x 4096 matrices | 28.3 ms | 3.5 ms |
 | 32 layers of vector x 4096 x 4096 matrix | 159 passes/s | 344 passes/s |
 
-These numbers cover matrix multiplies only, so neither one is a token rate.
+These numbers cover matrix multiplies only, so neither one is a token rate. They were measured before the matrix-vector kernel, which now runs the 32-layer row, so that row needs a new run.
 
 ### 3. Benchmark Token Generation Against PyTorch
 `benchmark` and `benchmarks/pytorch_tokens.py` generate 100 tokens greedily from the same prompt, one at a time with a KV cache, and copy the logits to the host for every token. The prompt, "One day, a small dragon" as token IDs, is fed in before the clock starts; without `--prompt-ids` both start from the start token alone. Each one times 20 repetitions and writes the results as JSON, including the prompt and the tokens it generated.
@@ -255,7 +255,7 @@ The engine runs small Llama-architecture models, and its logits match Hugging Fa
 | Component | Status |
 | --- | --- |
 | Forward pass and greedy generation | Works, one token at a time, for a batch of one |
-| GEMM kernel | Works. Input and output must be separate buffers. |
+| GEMM kernel | Works. Input and output must be separate buffers. A single-row multiply, which is every one in decoding, runs a separate matrix-vector kernel. |
 | RMSNorm, RoPE, softmax, SwiGLU and attention kernels | Work |
 | KV cache | Works |
 | Weight loading | Works for 32-bit float exports. The GGUF export dequantizes Q8_0 and Q4_0 to 32-bit floats; other quantized types are not supported. |
