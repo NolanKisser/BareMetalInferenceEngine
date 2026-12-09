@@ -87,11 +87,14 @@ int main(int argc, char** argv) {
         int failures = 0;
         const size_t count = reference.tokens.size();
 
-        // One token at a time, so every position's logits can be checked.
+        // One token at a time, so every position's logits can be checked. This
+        // replays a CUDA graph for each token, the engine's default.
         float worst = 0.0f;
         int wrong_tokens = 0;
+        std::vector<std::vector<float>> graph_logits;
         for (size_t i = 0; i < count; ++i) {
             const auto logits = engine.forward({reference.tokens[i]});
+            graph_logits.push_back(logits);
             const float error = worst_error(logits, reference.at(i));
             worst = (error > worst || error != error) ? error : worst;
             const int got = argmax(logits.data(), config.vocab_size);
@@ -111,6 +114,18 @@ int main(int argc, char** argv) {
         passed = batch_error <= kMaxLogitError;
         if (!passed) ++failures;
         std::printf("%s  reset, then the whole sequence in one call: worst error %.6f\n", passed ? "PASS" : "FAIL", batch_error);
+
+        // Launching every kernel separately runs the same kernels in the same
+        // order, so it must give exactly the same logits as the graph.
+        engine.set_use_graphs(false);
+        engine.reset();
+        int differing = 0;
+        for (size_t i = 0; i < count; ++i) {
+            if (engine.forward({reference.tokens[i]}) != graph_logits[i]) ++differing;
+        }
+        passed = differing == 0;
+        if (!passed) ++failures;
+        std::printf("%s  without CUDA graphs: %d of %zu positions differ from the graph's logits\n", passed ? "PASS" : "FAIL", differing, count);
 
         std::printf("\n%d check(s) failed\n", failures);
         return failures == 0 ? 0 : 1;

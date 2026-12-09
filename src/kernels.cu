@@ -169,7 +169,10 @@ void launch_gemv(float* y, const float* x, const float* W, int N, int K, cudaStr
 
 // --- RoPE ---
 // One thread rotates one (x[i], x[i + head_dim / 2]) pair.
-__global__ void rope_kernel(float* x, int seq_pos, int head_dim, int num_heads, float theta) {
+// When seq_pos_at is set, the position is read from device memory instead of seq_pos,
+// so a captured CUDA graph can be replayed for each new token.
+__global__ void rope_kernel(float* x, int seq_pos, const int* seq_pos_at, int head_dim, int num_heads, float theta) {
+    if (seq_pos_at) seq_pos = *seq_pos_at;
     int half = head_dim / 2;
     int idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= num_heads * half) return;
@@ -185,18 +188,27 @@ __global__ void rope_kernel(float* x, int seq_pos, int head_dim, int num_heads, 
     head[i + half] = second * c + first * s;
 }
 
-void launch_rope(float* q, float* k, int seq_pos, int head_dim, int num_heads, int num_kv_heads, float theta, cudaStream_t stream) {
+static void rope(float* q, float* k, int seq_pos, const int* seq_pos_at, int head_dim, int num_heads, int num_kv_heads, float theta, cudaStream_t stream) {
     int half = head_dim / 2;
-    rope_kernel<<<blocks_for(num_heads * half), kElementThreads, 0, stream>>>(q, seq_pos, head_dim, num_heads, theta);
+    rope_kernel<<<blocks_for(num_heads * half), kElementThreads, 0, stream>>>(q, seq_pos, seq_pos_at, head_dim, num_heads, theta);
     CUDA_CHECK(cudaGetLastError());
-    rope_kernel<<<blocks_for(num_kv_heads * half), kElementThreads, 0, stream>>>(k, seq_pos, head_dim, num_kv_heads, theta);
+    rope_kernel<<<blocks_for(num_kv_heads * half), kElementThreads, 0, stream>>>(k, seq_pos, seq_pos_at, head_dim, num_kv_heads, theta);
     CUDA_CHECK(cudaGetLastError());
+}
+
+void launch_rope(float* q, float* k, int seq_pos, int head_dim, int num_heads, int num_kv_heads, float theta, cudaStream_t stream) {
+    rope(q, k, seq_pos, nullptr, head_dim, num_heads, num_kv_heads, theta, stream);
+}
+
+void launch_rope(float* q, float* k, const int* seq_pos, int head_dim, int num_heads, int num_kv_heads, float theta, cudaStream_t stream) {
+    rope(q, k, 0, seq_pos, head_dim, num_heads, num_kv_heads, theta, stream);
 }
 
 
 // --- Softmax ---
 // One block per vector. Subtracting the maximum keeps exp() from overflowing.
-__global__ void softmax_kernel(float* x, int size, int stride) {
+__global__ void softmax_kernel(float* x, int size, const int* size_at, int stride) {
+    if (size_at) size = *size_at;
     __shared__ float s_warp_values[kReductionThreads / 32];
     float* vec = x + blockIdx.x * stride;
 
@@ -222,7 +234,7 @@ void launch_softmax(float* x, int size, cudaStream_t stream) {
 }
 
 void launch_softmax_batch(float* x, int size, int num_vectors, int stride, cudaStream_t stream) {
-    softmax_kernel<<<num_vectors, kReductionThreads, 0, stream>>>(x, size, stride);
+    softmax_kernel<<<num_vectors, kReductionThreads, 0, stream>>>(x, size, nullptr, stride);
     CUDA_CHECK(cudaGetLastError());
 }
 
@@ -254,7 +266,8 @@ void launch_add(float* out, float* a, float* b, int size, cudaStream_t stream) {
 
 
 // --- KV cache write ---
-__global__ void kv_store_kernel(float* cache, float* src, int seq_pos, int num_heads, int head_dim, int max_seq_len) {
+__global__ void kv_store_kernel(float* cache, float* src, int seq_pos, const int* seq_pos_at, int num_heads, int head_dim, int max_seq_len) {
+    if (seq_pos_at) seq_pos = *seq_pos_at;
     int idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx >= num_heads * head_dim) return;
     int head = idx / head_dim;
@@ -263,7 +276,12 @@ __global__ void kv_store_kernel(float* cache, float* src, int seq_pos, int num_h
 }
 
 void launch_kv_store(float* cache, float* src, int seq_pos, int num_heads, int head_dim, int max_seq_len, cudaStream_t stream) {
-    kv_store_kernel<<<blocks_for(num_heads * head_dim), kElementThreads, 0, stream>>>(cache, src, seq_pos, num_heads, head_dim, max_seq_len);
+    kv_store_kernel<<<blocks_for(num_heads * head_dim), kElementThreads, 0, stream>>>(cache, src, seq_pos, nullptr, num_heads, head_dim, max_seq_len);
+    CUDA_CHECK(cudaGetLastError());
+}
+
+void launch_kv_store(float* cache, float* src, const int* seq_pos, int num_heads, int head_dim, int max_seq_len, cudaStream_t stream) {
+    kv_store_kernel<<<blocks_for(num_heads * head_dim), kElementThreads, 0, stream>>>(cache, src, 0, seq_pos, num_heads, head_dim, max_seq_len);
     CUDA_CHECK(cudaGetLastError());
 }
 
@@ -272,7 +290,10 @@ void launch_kv_store(float* cache, float* src, int seq_pos, int num_heads, int h
 // One block per query head. Each thread scores a share of the cached positions.
 // With grouped-query attention, heads_per_kv consecutive query heads share one
 // key/value head.
-__global__ void attention_scores_kernel(float* scores, float* q, float* k_cache, int head_dim, int max_seq_len, int seq_len, int heads_per_kv) {
+// When seq_len_at is set, the length is read from device memory instead of seq_len.
+// Each head's scores start `stride` elements after the previous head's.
+__global__ void attention_scores_kernel(float* scores, float* q, float* k_cache, int head_dim, int max_seq_len, int seq_len, const int* seq_len_at, int stride, int heads_per_kv) {
+    if (seq_len_at) seq_len = *seq_len_at;
     int head = blockIdx.x;
     int kv_head = head / heads_per_kv;
     const float* query = q + head * head_dim;
@@ -285,14 +306,15 @@ __global__ void attention_scores_kernel(float* scores, float* q, float* k_cache,
         for (int d = 0; d < head_dim; ++d) {
             dot += query[d] * key[d];
         }
-        scores[head * seq_len + j] = dot * scale;
+        scores[head * stride + j] = dot * scale;
     }
 }
 
 // One block per head. Each thread computes a share of the output elements.
-__global__ void attention_mix_kernel(float* out, float* weights, float* v_cache, int head_dim, int max_seq_len, int seq_len, int heads_per_kv) {
+__global__ void attention_mix_kernel(float* out, float* weights, float* v_cache, int head_dim, int max_seq_len, int seq_len, const int* seq_len_at, int stride, int heads_per_kv) {
+    if (seq_len_at) seq_len = *seq_len_at;
     int head = blockIdx.x;
-    const float* head_weights = weights + head * seq_len;
+    const float* head_weights = weights + head * stride;
     const float* values = v_cache + static_cast<size_t>(head / heads_per_kv) * max_seq_len * head_dim;
 
     for (int d = threadIdx.x; d < head_dim; d += blockDim.x) {
@@ -304,11 +326,34 @@ __global__ void attention_mix_kernel(float* out, float* weights, float* v_cache,
     }
 }
 
-void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, int seq_len, cudaStream_t stream) {
+static void attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim,
+                      int max_seq_len, int seq_len, const int* seq_len_at, int stride, cudaStream_t stream) {
     const int heads_per_kv = num_heads / num_kv_heads;
-    attention_scores_kernel<<<num_heads, kElementThreads, 0, stream>>>(scores, q, k_cache, head_dim, max_seq_len, seq_len, heads_per_kv);
+    attention_scores_kernel<<<num_heads, kElementThreads, 0, stream>>>(scores, q, k_cache, head_dim, max_seq_len, seq_len, seq_len_at, stride, heads_per_kv);
     CUDA_CHECK(cudaGetLastError());
-    launch_softmax_batch(scores, seq_len, num_heads, seq_len, stream);
-    attention_mix_kernel<<<num_heads, kElementThreads, 0, stream>>>(out, scores, v_cache, head_dim, max_seq_len, seq_len, heads_per_kv);
+    softmax_kernel<<<num_heads, kReductionThreads, 0, stream>>>(scores, seq_len, seq_len_at, stride);
+    CUDA_CHECK(cudaGetLastError());
+    attention_mix_kernel<<<num_heads, kElementThreads, 0, stream>>>(out, scores, v_cache, head_dim, max_seq_len, seq_len, seq_len_at, stride, heads_per_kv);
+    CUDA_CHECK(cudaGetLastError());
+}
+
+void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, int seq_len, cudaStream_t stream) {
+    attention(out, q, k_cache, v_cache, scores, num_heads, num_kv_heads, head_dim, max_seq_len, seq_len, nullptr, seq_len, stream);
+}
+
+void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, const int* seq_len, cudaStream_t stream) {
+    attention(out, q, k_cache, v_cache, scores, num_heads, num_kv_heads, head_dim, max_seq_len, 0, seq_len, max_seq_len, stream);
+}
+
+
+// --- Token embedding ---
+// Copies the row of the embedding table for the token id stored at `token`.
+__global__ void embedding_kernel(float* out, const float* table, const int* token, int dim) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx < dim) out[idx] = table[static_cast<size_t>(*token) * dim + idx];
+}
+
+void launch_embedding(float* out, const float* table, const int* token, int dim, cudaStream_t stream) {
+    embedding_kernel<<<blocks_for(dim), kElementThreads, 0, stream>>>(out, table, token, dim);
     CUDA_CHECK(cudaGetLastError());
 }

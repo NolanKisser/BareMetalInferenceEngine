@@ -1,122 +1,122 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 404" width="900" height="404" role="img" aria-label="Animation of both engines generating the same story, slowed 40 times. BareMetal finishes 100 tokens in 101 milliseconds and PyTorch in 323." font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
-<style>@keyframes a0{0%,3.01%{transform:scaleX(0)}27.29%,96.99%{transform:scaleX(1)}100%{transform:scaleX(1)}}.a0{animation:a0 16.60379000001849s linear infinite}
-@keyframes a1{0%,3.01%{opacity:0}3.02%,4.22%{opacity:1}4.23%,100%{opacity:0}}.a1{animation:a1 16.60379000001849s linear infinite}
-@keyframes a2{0%,4.23%{opacity:0}4.24%,5.43%{opacity:1}5.44%,100%{opacity:0}}.a2{animation:a2 16.60379000001849s linear infinite}
-@keyframes a3{0%,5.44%{opacity:0}5.45%,6.64%{opacity:1}6.65%,100%{opacity:0}}.a3{animation:a3 16.60379000001849s linear infinite}
-@keyframes a4{0%,6.65%{opacity:0}6.66%,7.86%{opacity:1}7.87%,100%{opacity:0}}.a4{animation:a4 16.60379000001849s linear infinite}
-@keyframes a5{0%,7.87%{opacity:0}7.88%,9.07%{opacity:1}9.08%,100%{opacity:0}}.a5{animation:a5 16.60379000001849s linear infinite}
-@keyframes a6{0%,9.08%{opacity:0}9.09%,10.29%{opacity:1}10.30%,100%{opacity:0}}.a6{animation:a6 16.60379000001849s linear infinite}
-@keyframes a7{0%,10.30%{opacity:0}10.31%,11.50%{opacity:1}11.51%,100%{opacity:0}}.a7{animation:a7 16.60379000001849s linear infinite}
-@keyframes a8{0%,11.51%{opacity:0}11.52%,12.71%{opacity:1}12.72%,100%{opacity:0}}.a8{animation:a8 16.60379000001849s linear infinite}
-@keyframes a9{0%,12.72%{opacity:0}12.73%,13.93%{opacity:1}13.94%,100%{opacity:0}}.a9{animation:a9 16.60379000001849s linear infinite}
-@keyframes a10{0%,13.94%{opacity:0}13.95%,15.14%{opacity:1}15.15%,100%{opacity:0}}.a10{animation:a10 16.60379000001849s linear infinite}
-@keyframes a11{0%,15.15%{opacity:0}15.16%,16.36%{opacity:1}16.37%,100%{opacity:0}}.a11{animation:a11 16.60379000001849s linear infinite}
-@keyframes a12{0%,16.37%{opacity:0}16.38%,17.57%{opacity:1}17.58%,100%{opacity:0}}.a12{animation:a12 16.60379000001849s linear infinite}
-@keyframes a13{0%,17.58%{opacity:0}17.59%,18.78%{opacity:1}18.79%,100%{opacity:0}}.a13{animation:a13 16.60379000001849s linear infinite}
-@keyframes a14{0%,18.79%{opacity:0}18.80%,20.00%{opacity:1}20.01%,100%{opacity:0}}.a14{animation:a14 16.60379000001849s linear infinite}
-@keyframes a15{0%,20.01%{opacity:0}20.02%,21.21%{opacity:1}21.22%,100%{opacity:0}}.a15{animation:a15 16.60379000001849s linear infinite}
-@keyframes a16{0%,21.22%{opacity:0}21.23%,22.43%{opacity:1}22.44%,100%{opacity:0}}.a16{animation:a16 16.60379000001849s linear infinite}
-@keyframes a17{0%,22.44%{opacity:0}22.45%,23.64%{opacity:1}23.65%,100%{opacity:0}}.a17{animation:a17 16.60379000001849s linear infinite}
-@keyframes a18{0%,23.65%{opacity:0}23.66%,24.85%{opacity:1}24.86%,100%{opacity:0}}.a18{animation:a18 16.60379000001849s linear infinite}
-@keyframes a19{0%,24.86%{opacity:0}24.87%,26.07%{opacity:1}26.08%,100%{opacity:0}}.a19{animation:a19 16.60379000001849s linear infinite}
-@keyframes a20{0%,26.08%{opacity:0}26.09%,27.28%{opacity:1}27.29%,100%{opacity:0}}.a20{animation:a20 16.60379000001849s linear infinite}
-@keyframes a21{0%,27.29%{opacity:0}27.30%,96.99%{opacity:1}100%{opacity:0}}.a21{animation:a21 16.60379000001849s linear infinite}
-@keyframes a22{0%,3.25%{opacity:0}3.26%,96.99%{opacity:1}100%{opacity:0}}.a22{animation:a22 16.60379000001849s linear infinite}
-@keyframes a23{0%,3.50%{opacity:0}3.51%,96.99%{opacity:1}100%{opacity:0}}.a23{animation:a23 16.60379000001849s linear infinite}
-@keyframes a24{0%,3.74%{opacity:0}3.75%,96.99%{opacity:1}100%{opacity:0}}.a24{animation:a24 16.60379000001849s linear infinite}
-@keyframes a25{0%,3.98%{opacity:0}3.99%,96.99%{opacity:1}100%{opacity:0}}.a25{animation:a25 16.60379000001849s linear infinite}
-@keyframes a26{0%,4.23%{opacity:0}4.24%,96.99%{opacity:1}100%{opacity:0}}.a26{animation:a26 16.60379000001849s linear infinite}
-@keyframes a27{0%,4.47%{opacity:0}4.48%,96.99%{opacity:1}100%{opacity:0}}.a27{animation:a27 16.60379000001849s linear infinite}
-@keyframes a28{0%,4.71%{opacity:0}4.72%,96.99%{opacity:1}100%{opacity:0}}.a28{animation:a28 16.60379000001849s linear infinite}
-@keyframes a29{0%,4.95%{opacity:0}4.96%,96.99%{opacity:1}100%{opacity:0}}.a29{animation:a29 16.60379000001849s linear infinite}
-@keyframes a30{0%,5.20%{opacity:0}5.21%,96.99%{opacity:1}100%{opacity:0}}.a30{animation:a30 16.60379000001849s linear infinite}
-@keyframes a31{0%,5.44%{opacity:0}5.45%,96.99%{opacity:1}100%{opacity:0}}.a31{animation:a31 16.60379000001849s linear infinite}
-@keyframes a32{0%,5.68%{opacity:0}5.69%,96.99%{opacity:1}100%{opacity:0}}.a32{animation:a32 16.60379000001849s linear infinite}
-@keyframes a33{0%,5.92%{opacity:0}5.93%,96.99%{opacity:1}100%{opacity:0}}.a33{animation:a33 16.60379000001849s linear infinite}
-@keyframes a34{0%,6.17%{opacity:0}6.18%,96.99%{opacity:1}100%{opacity:0}}.a34{animation:a34 16.60379000001849s linear infinite}
-@keyframes a35{0%,6.41%{opacity:0}6.42%,96.99%{opacity:1}100%{opacity:0}}.a35{animation:a35 16.60379000001849s linear infinite}
-@keyframes a36{0%,6.65%{opacity:0}6.66%,96.99%{opacity:1}100%{opacity:0}}.a36{animation:a36 16.60379000001849s linear infinite}
-@keyframes a37{0%,6.90%{opacity:0}6.91%,96.99%{opacity:1}100%{opacity:0}}.a37{animation:a37 16.60379000001849s linear infinite}
-@keyframes a38{0%,7.14%{opacity:0}7.15%,96.99%{opacity:1}100%{opacity:0}}.a38{animation:a38 16.60379000001849s linear infinite}
-@keyframes a39{0%,7.38%{opacity:0}7.39%,96.99%{opacity:1}100%{opacity:0}}.a39{animation:a39 16.60379000001849s linear infinite}
-@keyframes a40{0%,7.62%{opacity:0}7.63%,96.99%{opacity:1}100%{opacity:0}}.a40{animation:a40 16.60379000001849s linear infinite}
-@keyframes a41{0%,7.87%{opacity:0}7.88%,96.99%{opacity:1}100%{opacity:0}}.a41{animation:a41 16.60379000001849s linear infinite}
-@keyframes a42{0%,8.11%{opacity:0}8.12%,96.99%{opacity:1}100%{opacity:0}}.a42{animation:a42 16.60379000001849s linear infinite}
-@keyframes a43{0%,8.35%{opacity:0}8.36%,96.99%{opacity:1}100%{opacity:0}}.a43{animation:a43 16.60379000001849s linear infinite}
-@keyframes a44{0%,8.60%{opacity:0}8.61%,96.99%{opacity:1}100%{opacity:0}}.a44{animation:a44 16.60379000001849s linear infinite}
-@keyframes a45{0%,8.84%{opacity:0}8.85%,96.99%{opacity:1}100%{opacity:0}}.a45{animation:a45 16.60379000001849s linear infinite}
-@keyframes a46{0%,9.08%{opacity:0}9.09%,96.99%{opacity:1}100%{opacity:0}}.a46{animation:a46 16.60379000001849s linear infinite}
-@keyframes a47{0%,9.32%{opacity:0}9.33%,96.99%{opacity:1}100%{opacity:0}}.a47{animation:a47 16.60379000001849s linear infinite}
-@keyframes a48{0%,9.57%{opacity:0}9.58%,96.99%{opacity:1}100%{opacity:0}}.a48{animation:a48 16.60379000001849s linear infinite}
-@keyframes a49{0%,9.81%{opacity:0}9.82%,96.99%{opacity:1}100%{opacity:0}}.a49{animation:a49 16.60379000001849s linear infinite}
-@keyframes a50{0%,10.05%{opacity:0}10.06%,96.99%{opacity:1}100%{opacity:0}}.a50{animation:a50 16.60379000001849s linear infinite}
-@keyframes a51{0%,10.30%{opacity:0}10.31%,96.99%{opacity:1}100%{opacity:0}}.a51{animation:a51 16.60379000001849s linear infinite}
-@keyframes a52{0%,10.54%{opacity:0}10.55%,96.99%{opacity:1}100%{opacity:0}}.a52{animation:a52 16.60379000001849s linear infinite}
-@keyframes a53{0%,10.78%{opacity:0}10.79%,96.99%{opacity:1}100%{opacity:0}}.a53{animation:a53 16.60379000001849s linear infinite}
-@keyframes a54{0%,11.02%{opacity:0}11.03%,96.99%{opacity:1}100%{opacity:0}}.a54{animation:a54 16.60379000001849s linear infinite}
-@keyframes a55{0%,11.27%{opacity:0}11.28%,96.99%{opacity:1}100%{opacity:0}}.a55{animation:a55 16.60379000001849s linear infinite}
-@keyframes a56{0%,11.51%{opacity:0}11.52%,96.99%{opacity:1}100%{opacity:0}}.a56{animation:a56 16.60379000001849s linear infinite}
-@keyframes a57{0%,11.75%{opacity:0}11.76%,96.99%{opacity:1}100%{opacity:0}}.a57{animation:a57 16.60379000001849s linear infinite}
-@keyframes a58{0%,12.00%{opacity:0}12.01%,96.99%{opacity:1}100%{opacity:0}}.a58{animation:a58 16.60379000001849s linear infinite}
-@keyframes a59{0%,12.24%{opacity:0}12.25%,96.99%{opacity:1}100%{opacity:0}}.a59{animation:a59 16.60379000001849s linear infinite}
-@keyframes a60{0%,12.48%{opacity:0}12.49%,96.99%{opacity:1}100%{opacity:0}}.a60{animation:a60 16.60379000001849s linear infinite}
-@keyframes a61{0%,12.72%{opacity:0}12.73%,96.99%{opacity:1}100%{opacity:0}}.a61{animation:a61 16.60379000001849s linear infinite}
-@keyframes a62{0%,12.97%{opacity:0}12.98%,96.99%{opacity:1}100%{opacity:0}}.a62{animation:a62 16.60379000001849s linear infinite}
-@keyframes a63{0%,13.21%{opacity:0}13.22%,96.99%{opacity:1}100%{opacity:0}}.a63{animation:a63 16.60379000001849s linear infinite}
-@keyframes a64{0%,13.45%{opacity:0}13.46%,96.99%{opacity:1}100%{opacity:0}}.a64{animation:a64 16.60379000001849s linear infinite}
-@keyframes a65{0%,13.69%{opacity:0}13.70%,96.99%{opacity:1}100%{opacity:0}}.a65{animation:a65 16.60379000001849s linear infinite}
-@keyframes a66{0%,13.94%{opacity:0}13.95%,96.99%{opacity:1}100%{opacity:0}}.a66{animation:a66 16.60379000001849s linear infinite}
-@keyframes a67{0%,14.42%{opacity:0}14.43%,96.99%{opacity:1}100%{opacity:0}}.a67{animation:a67 16.60379000001849s linear infinite}
-@keyframes a68{0%,14.67%{opacity:0}14.68%,96.99%{opacity:1}100%{opacity:0}}.a68{animation:a68 16.60379000001849s linear infinite}
-@keyframes a69{0%,14.91%{opacity:0}14.92%,96.99%{opacity:1}100%{opacity:0}}.a69{animation:a69 16.60379000001849s linear infinite}
-@keyframes a70{0%,15.15%{opacity:0}15.16%,96.99%{opacity:1}100%{opacity:0}}.a70{animation:a70 16.60379000001849s linear infinite}
-@keyframes a71{0%,15.39%{opacity:0}15.40%,96.99%{opacity:1}100%{opacity:0}}.a71{animation:a71 16.60379000001849s linear infinite}
-@keyframes a72{0%,15.64%{opacity:0}15.65%,96.99%{opacity:1}100%{opacity:0}}.a72{animation:a72 16.60379000001849s linear infinite}
-@keyframes a73{0%,15.88%{opacity:0}15.89%,96.99%{opacity:1}100%{opacity:0}}.a73{animation:a73 16.60379000001849s linear infinite}
-@keyframes a74{0%,16.12%{opacity:0}16.13%,96.99%{opacity:1}100%{opacity:0}}.a74{animation:a74 16.60379000001849s linear infinite}
-@keyframes a75{0%,16.37%{opacity:0}16.38%,96.99%{opacity:1}100%{opacity:0}}.a75{animation:a75 16.60379000001849s linear infinite}
-@keyframes a76{0%,16.61%{opacity:0}16.62%,96.99%{opacity:1}100%{opacity:0}}.a76{animation:a76 16.60379000001849s linear infinite}
-@keyframes a77{0%,16.85%{opacity:0}16.86%,96.99%{opacity:1}100%{opacity:0}}.a77{animation:a77 16.60379000001849s linear infinite}
-@keyframes a78{0%,17.09%{opacity:0}17.10%,96.99%{opacity:1}100%{opacity:0}}.a78{animation:a78 16.60379000001849s linear infinite}
-@keyframes a79{0%,17.34%{opacity:0}17.35%,96.99%{opacity:1}100%{opacity:0}}.a79{animation:a79 16.60379000001849s linear infinite}
-@keyframes a80{0%,17.58%{opacity:0}17.59%,96.99%{opacity:1}100%{opacity:0}}.a80{animation:a80 16.60379000001849s linear infinite}
-@keyframes a81{0%,17.82%{opacity:0}17.83%,96.99%{opacity:1}100%{opacity:0}}.a81{animation:a81 16.60379000001849s linear infinite}
-@keyframes a82{0%,18.31%{opacity:0}18.32%,96.99%{opacity:1}100%{opacity:0}}.a82{animation:a82 16.60379000001849s linear infinite}
-@keyframes a83{0%,18.55%{opacity:0}18.56%,96.99%{opacity:1}100%{opacity:0}}.a83{animation:a83 16.60379000001849s linear infinite}
-@keyframes a84{0%,18.79%{opacity:0}18.80%,96.99%{opacity:1}100%{opacity:0}}.a84{animation:a84 16.60379000001849s linear infinite}
-@keyframes a85{0%,19.04%{opacity:0}19.05%,96.99%{opacity:1}100%{opacity:0}}.a85{animation:a85 16.60379000001849s linear infinite}
-@keyframes a86{0%,19.28%{opacity:0}19.29%,96.99%{opacity:1}100%{opacity:0}}.a86{animation:a86 16.60379000001849s linear infinite}
-@keyframes a87{0%,19.52%{opacity:0}19.53%,96.99%{opacity:1}100%{opacity:0}}.a87{animation:a87 16.60379000001849s linear infinite}
-@keyframes a88{0%,19.76%{opacity:0}19.77%,96.99%{opacity:1}100%{opacity:0}}.a88{animation:a88 16.60379000001849s linear infinite}
-@keyframes a89{0%,20.01%{opacity:0}20.02%,96.99%{opacity:1}100%{opacity:0}}.a89{animation:a89 16.60379000001849s linear infinite}
-@keyframes a90{0%,20.25%{opacity:0}20.26%,96.99%{opacity:1}100%{opacity:0}}.a90{animation:a90 16.60379000001849s linear infinite}
-@keyframes a91{0%,20.49%{opacity:0}20.50%,96.99%{opacity:1}100%{opacity:0}}.a91{animation:a91 16.60379000001849s linear infinite}
-@keyframes a92{0%,20.74%{opacity:0}20.75%,96.99%{opacity:1}100%{opacity:0}}.a92{animation:a92 16.60379000001849s linear infinite}
-@keyframes a93{0%,20.98%{opacity:0}20.99%,96.99%{opacity:1}100%{opacity:0}}.a93{animation:a93 16.60379000001849s linear infinite}
-@keyframes a94{0%,21.22%{opacity:0}21.23%,96.99%{opacity:1}100%{opacity:0}}.a94{animation:a94 16.60379000001849s linear infinite}
-@keyframes a95{0%,21.46%{opacity:0}21.47%,96.99%{opacity:1}100%{opacity:0}}.a95{animation:a95 16.60379000001849s linear infinite}
-@keyframes a96{0%,21.71%{opacity:0}21.72%,96.99%{opacity:1}100%{opacity:0}}.a96{animation:a96 16.60379000001849s linear infinite}
-@keyframes a97{0%,21.95%{opacity:0}21.96%,96.99%{opacity:1}100%{opacity:0}}.a97{animation:a97 16.60379000001849s linear infinite}
-@keyframes a98{0%,22.19%{opacity:0}22.20%,96.99%{opacity:1}100%{opacity:0}}.a98{animation:a98 16.60379000001849s linear infinite}
-@keyframes a99{0%,22.44%{opacity:0}22.45%,96.99%{opacity:1}100%{opacity:0}}.a99{animation:a99 16.60379000001849s linear infinite}
-@keyframes a100{0%,22.68%{opacity:0}22.69%,96.99%{opacity:1}100%{opacity:0}}.a100{animation:a100 16.60379000001849s linear infinite}
-@keyframes a101{0%,23.16%{opacity:0}23.17%,96.99%{opacity:1}100%{opacity:0}}.a101{animation:a101 16.60379000001849s linear infinite}
-@keyframes a102{0%,23.41%{opacity:0}23.42%,96.99%{opacity:1}100%{opacity:0}}.a102{animation:a102 16.60379000001849s linear infinite}
-@keyframes a103{0%,23.65%{opacity:0}23.66%,96.99%{opacity:1}100%{opacity:0}}.a103{animation:a103 16.60379000001849s linear infinite}
-@keyframes a104{0%,23.89%{opacity:0}23.90%,96.99%{opacity:1}100%{opacity:0}}.a104{animation:a104 16.60379000001849s linear infinite}
-@keyframes a105{0%,24.14%{opacity:0}24.15%,96.99%{opacity:1}100%{opacity:0}}.a105{animation:a105 16.60379000001849s linear infinite}
-@keyframes a106{0%,24.38%{opacity:0}24.39%,96.99%{opacity:1}100%{opacity:0}}.a106{animation:a106 16.60379000001849s linear infinite}
-@keyframes a107{0%,24.62%{opacity:0}24.63%,96.99%{opacity:1}100%{opacity:0}}.a107{animation:a107 16.60379000001849s linear infinite}
-@keyframes a108{0%,24.86%{opacity:0}24.87%,96.99%{opacity:1}100%{opacity:0}}.a108{animation:a108 16.60379000001849s linear infinite}
-@keyframes a109{0%,25.11%{opacity:0}25.12%,96.99%{opacity:1}100%{opacity:0}}.a109{animation:a109 16.60379000001849s linear infinite}
-@keyframes a110{0%,25.35%{opacity:0}25.36%,96.99%{opacity:1}100%{opacity:0}}.a110{animation:a110 16.60379000001849s linear infinite}
-@keyframes a111{0%,25.59%{opacity:0}25.60%,96.99%{opacity:1}100%{opacity:0}}.a111{animation:a111 16.60379000001849s linear infinite}
-@keyframes a112{0%,25.83%{opacity:0}25.84%,96.99%{opacity:1}100%{opacity:0}}.a112{animation:a112 16.60379000001849s linear infinite}
-@keyframes a113{0%,26.08%{opacity:0}26.09%,96.99%{opacity:1}100%{opacity:0}}.a113{animation:a113 16.60379000001849s linear infinite}
-@keyframes a114{0%,26.32%{opacity:0}26.33%,96.99%{opacity:1}100%{opacity:0}}.a114{animation:a114 16.60379000001849s linear infinite}
-@keyframes a115{0%,26.56%{opacity:0}26.57%,96.99%{opacity:1}100%{opacity:0}}.a115{animation:a115 16.60379000001849s linear infinite}
-@keyframes a116{0%,26.81%{opacity:0}26.82%,96.99%{opacity:1}100%{opacity:0}}.a116{animation:a116 16.60379000001849s linear infinite}
-@keyframes a117{0%,27.05%{opacity:0}27.06%,96.99%{opacity:1}100%{opacity:0}}.a117{animation:a117 16.60379000001849s linear infinite}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 404" width="900" height="404" role="img" aria-label="Animation of both engines generating the same story, slowed 40 times. BareMetal finishes 100 tokens in 32 milliseconds and PyTorch in 323." font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<style>@keyframes a0{0%,3.01%{transform:scaleX(0)}10.74%,96.99%{transform:scaleX(1)}100%{transform:scaleX(1)}}.a0{animation:a0 16.60379000001849s linear infinite}
+@keyframes a1{0%,3.01%{opacity:0}3.02%,3.39%{opacity:1}3.40%,100%{opacity:0}}.a1{animation:a1 16.60379000001849s linear infinite}
+@keyframes a2{0%,3.40%{opacity:0}3.41%,3.77%{opacity:1}3.78%,100%{opacity:0}}.a2{animation:a2 16.60379000001849s linear infinite}
+@keyframes a3{0%,3.78%{opacity:0}3.79%,4.16%{opacity:1}4.17%,100%{opacity:0}}.a3{animation:a3 16.60379000001849s linear infinite}
+@keyframes a4{0%,4.17%{opacity:0}4.18%,4.55%{opacity:1}4.56%,100%{opacity:0}}.a4{animation:a4 16.60379000001849s linear infinite}
+@keyframes a5{0%,4.56%{opacity:0}4.57%,4.93%{opacity:1}4.94%,100%{opacity:0}}.a5{animation:a5 16.60379000001849s linear infinite}
+@keyframes a6{0%,4.94%{opacity:0}4.95%,5.32%{opacity:1}5.33%,100%{opacity:0}}.a6{animation:a6 16.60379000001849s linear infinite}
+@keyframes a7{0%,5.33%{opacity:0}5.34%,5.71%{opacity:1}5.72%,100%{opacity:0}}.a7{animation:a7 16.60379000001849s linear infinite}
+@keyframes a8{0%,5.72%{opacity:0}5.73%,6.09%{opacity:1}6.10%,100%{opacity:0}}.a8{animation:a8 16.60379000001849s linear infinite}
+@keyframes a9{0%,6.10%{opacity:0}6.11%,6.48%{opacity:1}6.49%,100%{opacity:0}}.a9{animation:a9 16.60379000001849s linear infinite}
+@keyframes a10{0%,6.49%{opacity:0}6.50%,6.87%{opacity:1}6.88%,100%{opacity:0}}.a10{animation:a10 16.60379000001849s linear infinite}
+@keyframes a11{0%,6.88%{opacity:0}6.89%,7.25%{opacity:1}7.26%,100%{opacity:0}}.a11{animation:a11 16.60379000001849s linear infinite}
+@keyframes a12{0%,7.26%{opacity:0}7.27%,7.64%{opacity:1}7.65%,100%{opacity:0}}.a12{animation:a12 16.60379000001849s linear infinite}
+@keyframes a13{0%,7.65%{opacity:0}7.66%,8.02%{opacity:1}8.03%,100%{opacity:0}}.a13{animation:a13 16.60379000001849s linear infinite}
+@keyframes a14{0%,8.03%{opacity:0}8.04%,8.41%{opacity:1}8.42%,100%{opacity:0}}.a14{animation:a14 16.60379000001849s linear infinite}
+@keyframes a15{0%,8.42%{opacity:0}8.43%,8.80%{opacity:1}8.81%,100%{opacity:0}}.a15{animation:a15 16.60379000001849s linear infinite}
+@keyframes a16{0%,8.81%{opacity:0}8.82%,9.18%{opacity:1}9.19%,100%{opacity:0}}.a16{animation:a16 16.60379000001849s linear infinite}
+@keyframes a17{0%,9.19%{opacity:0}9.20%,9.57%{opacity:1}9.58%,100%{opacity:0}}.a17{animation:a17 16.60379000001849s linear infinite}
+@keyframes a18{0%,9.58%{opacity:0}9.59%,9.96%{opacity:1}9.97%,100%{opacity:0}}.a18{animation:a18 16.60379000001849s linear infinite}
+@keyframes a19{0%,9.97%{opacity:0}9.98%,10.34%{opacity:1}10.35%,100%{opacity:0}}.a19{animation:a19 16.60379000001849s linear infinite}
+@keyframes a20{0%,10.35%{opacity:0}10.36%,10.73%{opacity:1}10.74%,100%{opacity:0}}.a20{animation:a20 16.60379000001849s linear infinite}
+@keyframes a21{0%,10.74%{opacity:0}10.75%,96.99%{opacity:1}100%{opacity:0}}.a21{animation:a21 16.60379000001849s linear infinite}
+@keyframes a22{0%,3.09%{opacity:0}3.10%,96.99%{opacity:1}100%{opacity:0}}.a22{animation:a22 16.60379000001849s linear infinite}
+@keyframes a23{0%,3.17%{opacity:0}3.18%,96.99%{opacity:1}100%{opacity:0}}.a23{animation:a23 16.60379000001849s linear infinite}
+@keyframes a24{0%,3.24%{opacity:0}3.25%,96.99%{opacity:1}100%{opacity:0}}.a24{animation:a24 16.60379000001849s linear infinite}
+@keyframes a25{0%,3.32%{opacity:0}3.33%,96.99%{opacity:1}100%{opacity:0}}.a25{animation:a25 16.60379000001849s linear infinite}
+@keyframes a26{0%,3.40%{opacity:0}3.41%,96.99%{opacity:1}100%{opacity:0}}.a26{animation:a26 16.60379000001849s linear infinite}
+@keyframes a27{0%,3.48%{opacity:0}3.49%,96.99%{opacity:1}100%{opacity:0}}.a27{animation:a27 16.60379000001849s linear infinite}
+@keyframes a28{0%,3.55%{opacity:0}3.56%,96.99%{opacity:1}100%{opacity:0}}.a28{animation:a28 16.60379000001849s linear infinite}
+@keyframes a29{0%,3.63%{opacity:0}3.64%,96.99%{opacity:1}100%{opacity:0}}.a29{animation:a29 16.60379000001849s linear infinite}
+@keyframes a30{0%,3.71%{opacity:0}3.72%,96.99%{opacity:1}100%{opacity:0}}.a30{animation:a30 16.60379000001849s linear infinite}
+@keyframes a31{0%,3.78%{opacity:0}3.79%,96.99%{opacity:1}100%{opacity:0}}.a31{animation:a31 16.60379000001849s linear infinite}
+@keyframes a32{0%,3.86%{opacity:0}3.87%,96.99%{opacity:1}100%{opacity:0}}.a32{animation:a32 16.60379000001849s linear infinite}
+@keyframes a33{0%,3.94%{opacity:0}3.95%,96.99%{opacity:1}100%{opacity:0}}.a33{animation:a33 16.60379000001849s linear infinite}
+@keyframes a34{0%,4.02%{opacity:0}4.03%,96.99%{opacity:1}100%{opacity:0}}.a34{animation:a34 16.60379000001849s linear infinite}
+@keyframes a35{0%,4.09%{opacity:0}4.10%,96.99%{opacity:1}100%{opacity:0}}.a35{animation:a35 16.60379000001849s linear infinite}
+@keyframes a36{0%,4.17%{opacity:0}4.18%,96.99%{opacity:1}100%{opacity:0}}.a36{animation:a36 16.60379000001849s linear infinite}
+@keyframes a37{0%,4.25%{opacity:0}4.26%,96.99%{opacity:1}100%{opacity:0}}.a37{animation:a37 16.60379000001849s linear infinite}
+@keyframes a38{0%,4.33%{opacity:0}4.34%,96.99%{opacity:1}100%{opacity:0}}.a38{animation:a38 16.60379000001849s linear infinite}
+@keyframes a39{0%,4.40%{opacity:0}4.41%,96.99%{opacity:1}100%{opacity:0}}.a39{animation:a39 16.60379000001849s linear infinite}
+@keyframes a40{0%,4.48%{opacity:0}4.49%,96.99%{opacity:1}100%{opacity:0}}.a40{animation:a40 16.60379000001849s linear infinite}
+@keyframes a41{0%,4.56%{opacity:0}4.57%,96.99%{opacity:1}100%{opacity:0}}.a41{animation:a41 16.60379000001849s linear infinite}
+@keyframes a42{0%,4.63%{opacity:0}4.64%,96.99%{opacity:1}100%{opacity:0}}.a42{animation:a42 16.60379000001849s linear infinite}
+@keyframes a43{0%,4.71%{opacity:0}4.72%,96.99%{opacity:1}100%{opacity:0}}.a43{animation:a43 16.60379000001849s linear infinite}
+@keyframes a44{0%,4.79%{opacity:0}4.80%,96.99%{opacity:1}100%{opacity:0}}.a44{animation:a44 16.60379000001849s linear infinite}
+@keyframes a45{0%,4.87%{opacity:0}4.88%,96.99%{opacity:1}100%{opacity:0}}.a45{animation:a45 16.60379000001849s linear infinite}
+@keyframes a46{0%,4.94%{opacity:0}4.95%,96.99%{opacity:1}100%{opacity:0}}.a46{animation:a46 16.60379000001849s linear infinite}
+@keyframes a47{0%,5.02%{opacity:0}5.03%,96.99%{opacity:1}100%{opacity:0}}.a47{animation:a47 16.60379000001849s linear infinite}
+@keyframes a48{0%,5.10%{opacity:0}5.11%,96.99%{opacity:1}100%{opacity:0}}.a48{animation:a48 16.60379000001849s linear infinite}
+@keyframes a49{0%,5.18%{opacity:0}5.19%,96.99%{opacity:1}100%{opacity:0}}.a49{animation:a49 16.60379000001849s linear infinite}
+@keyframes a50{0%,5.25%{opacity:0}5.26%,96.99%{opacity:1}100%{opacity:0}}.a50{animation:a50 16.60379000001849s linear infinite}
+@keyframes a51{0%,5.33%{opacity:0}5.34%,96.99%{opacity:1}100%{opacity:0}}.a51{animation:a51 16.60379000001849s linear infinite}
+@keyframes a52{0%,5.41%{opacity:0}5.42%,96.99%{opacity:1}100%{opacity:0}}.a52{animation:a52 16.60379000001849s linear infinite}
+@keyframes a53{0%,5.48%{opacity:0}5.49%,96.99%{opacity:1}100%{opacity:0}}.a53{animation:a53 16.60379000001849s linear infinite}
+@keyframes a54{0%,5.56%{opacity:0}5.57%,96.99%{opacity:1}100%{opacity:0}}.a54{animation:a54 16.60379000001849s linear infinite}
+@keyframes a55{0%,5.64%{opacity:0}5.65%,96.99%{opacity:1}100%{opacity:0}}.a55{animation:a55 16.60379000001849s linear infinite}
+@keyframes a56{0%,5.72%{opacity:0}5.73%,96.99%{opacity:1}100%{opacity:0}}.a56{animation:a56 16.60379000001849s linear infinite}
+@keyframes a57{0%,5.79%{opacity:0}5.80%,96.99%{opacity:1}100%{opacity:0}}.a57{animation:a57 16.60379000001849s linear infinite}
+@keyframes a58{0%,5.87%{opacity:0}5.88%,96.99%{opacity:1}100%{opacity:0}}.a58{animation:a58 16.60379000001849s linear infinite}
+@keyframes a59{0%,5.95%{opacity:0}5.96%,96.99%{opacity:1}100%{opacity:0}}.a59{animation:a59 16.60379000001849s linear infinite}
+@keyframes a60{0%,6.03%{opacity:0}6.04%,96.99%{opacity:1}100%{opacity:0}}.a60{animation:a60 16.60379000001849s linear infinite}
+@keyframes a61{0%,6.10%{opacity:0}6.11%,96.99%{opacity:1}100%{opacity:0}}.a61{animation:a61 16.60379000001849s linear infinite}
+@keyframes a62{0%,6.18%{opacity:0}6.19%,96.99%{opacity:1}100%{opacity:0}}.a62{animation:a62 16.60379000001849s linear infinite}
+@keyframes a63{0%,6.26%{opacity:0}6.27%,96.99%{opacity:1}100%{opacity:0}}.a63{animation:a63 16.60379000001849s linear infinite}
+@keyframes a64{0%,6.33%{opacity:0}6.34%,96.99%{opacity:1}100%{opacity:0}}.a64{animation:a64 16.60379000001849s linear infinite}
+@keyframes a65{0%,6.41%{opacity:0}6.42%,96.99%{opacity:1}100%{opacity:0}}.a65{animation:a65 16.60379000001849s linear infinite}
+@keyframes a66{0%,6.49%{opacity:0}6.50%,96.99%{opacity:1}100%{opacity:0}}.a66{animation:a66 16.60379000001849s linear infinite}
+@keyframes a67{0%,6.64%{opacity:0}6.65%,96.99%{opacity:1}100%{opacity:0}}.a67{animation:a67 16.60379000001849s linear infinite}
+@keyframes a68{0%,6.72%{opacity:0}6.73%,96.99%{opacity:1}100%{opacity:0}}.a68{animation:a68 16.60379000001849s linear infinite}
+@keyframes a69{0%,6.80%{opacity:0}6.81%,96.99%{opacity:1}100%{opacity:0}}.a69{animation:a69 16.60379000001849s linear infinite}
+@keyframes a70{0%,6.88%{opacity:0}6.89%,96.99%{opacity:1}100%{opacity:0}}.a70{animation:a70 16.60379000001849s linear infinite}
+@keyframes a71{0%,6.95%{opacity:0}6.96%,96.99%{opacity:1}100%{opacity:0}}.a71{animation:a71 16.60379000001849s linear infinite}
+@keyframes a72{0%,7.03%{opacity:0}7.04%,96.99%{opacity:1}100%{opacity:0}}.a72{animation:a72 16.60379000001849s linear infinite}
+@keyframes a73{0%,7.11%{opacity:0}7.12%,96.99%{opacity:1}100%{opacity:0}}.a73{animation:a73 16.60379000001849s linear infinite}
+@keyframes a74{0%,7.18%{opacity:0}7.19%,96.99%{opacity:1}100%{opacity:0}}.a74{animation:a74 16.60379000001849s linear infinite}
+@keyframes a75{0%,7.26%{opacity:0}7.27%,96.99%{opacity:1}100%{opacity:0}}.a75{animation:a75 16.60379000001849s linear infinite}
+@keyframes a76{0%,7.34%{opacity:0}7.35%,96.99%{opacity:1}100%{opacity:0}}.a76{animation:a76 16.60379000001849s linear infinite}
+@keyframes a77{0%,7.42%{opacity:0}7.43%,96.99%{opacity:1}100%{opacity:0}}.a77{animation:a77 16.60379000001849s linear infinite}
+@keyframes a78{0%,7.49%{opacity:0}7.50%,96.99%{opacity:1}100%{opacity:0}}.a78{animation:a78 16.60379000001849s linear infinite}
+@keyframes a79{0%,7.57%{opacity:0}7.58%,96.99%{opacity:1}100%{opacity:0}}.a79{animation:a79 16.60379000001849s linear infinite}
+@keyframes a80{0%,7.65%{opacity:0}7.66%,96.99%{opacity:1}100%{opacity:0}}.a80{animation:a80 16.60379000001849s linear infinite}
+@keyframes a81{0%,7.73%{opacity:0}7.74%,96.99%{opacity:1}100%{opacity:0}}.a81{animation:a81 16.60379000001849s linear infinite}
+@keyframes a82{0%,7.88%{opacity:0}7.89%,96.99%{opacity:1}100%{opacity:0}}.a82{animation:a82 16.60379000001849s linear infinite}
+@keyframes a83{0%,7.96%{opacity:0}7.97%,96.99%{opacity:1}100%{opacity:0}}.a83{animation:a83 16.60379000001849s linear infinite}
+@keyframes a84{0%,8.03%{opacity:0}8.04%,96.99%{opacity:1}100%{opacity:0}}.a84{animation:a84 16.60379000001849s linear infinite}
+@keyframes a85{0%,8.11%{opacity:0}8.12%,96.99%{opacity:1}100%{opacity:0}}.a85{animation:a85 16.60379000001849s linear infinite}
+@keyframes a86{0%,8.19%{opacity:0}8.20%,96.99%{opacity:1}100%{opacity:0}}.a86{animation:a86 16.60379000001849s linear infinite}
+@keyframes a87{0%,8.27%{opacity:0}8.28%,96.99%{opacity:1}100%{opacity:0}}.a87{animation:a87 16.60379000001849s linear infinite}
+@keyframes a88{0%,8.34%{opacity:0}8.35%,96.99%{opacity:1}100%{opacity:0}}.a88{animation:a88 16.60379000001849s linear infinite}
+@keyframes a89{0%,8.42%{opacity:0}8.43%,96.99%{opacity:1}100%{opacity:0}}.a89{animation:a89 16.60379000001849s linear infinite}
+@keyframes a90{0%,8.50%{opacity:0}8.51%,96.99%{opacity:1}100%{opacity:0}}.a90{animation:a90 16.60379000001849s linear infinite}
+@keyframes a91{0%,8.58%{opacity:0}8.59%,96.99%{opacity:1}100%{opacity:0}}.a91{animation:a91 16.60379000001849s linear infinite}
+@keyframes a92{0%,8.65%{opacity:0}8.66%,96.99%{opacity:1}100%{opacity:0}}.a92{animation:a92 16.60379000001849s linear infinite}
+@keyframes a93{0%,8.73%{opacity:0}8.74%,96.99%{opacity:1}100%{opacity:0}}.a93{animation:a93 16.60379000001849s linear infinite}
+@keyframes a94{0%,8.81%{opacity:0}8.82%,96.99%{opacity:1}100%{opacity:0}}.a94{animation:a94 16.60379000001849s linear infinite}
+@keyframes a95{0%,8.89%{opacity:0}8.90%,96.99%{opacity:1}100%{opacity:0}}.a95{animation:a95 16.60379000001849s linear infinite}
+@keyframes a96{0%,8.96%{opacity:0}8.97%,96.99%{opacity:1}100%{opacity:0}}.a96{animation:a96 16.60379000001849s linear infinite}
+@keyframes a97{0%,9.04%{opacity:0}9.05%,96.99%{opacity:1}100%{opacity:0}}.a97{animation:a97 16.60379000001849s linear infinite}
+@keyframes a98{0%,9.12%{opacity:0}9.13%,96.99%{opacity:1}100%{opacity:0}}.a98{animation:a98 16.60379000001849s linear infinite}
+@keyframes a99{0%,9.19%{opacity:0}9.20%,96.99%{opacity:1}100%{opacity:0}}.a99{animation:a99 16.60379000001849s linear infinite}
+@keyframes a100{0%,9.27%{opacity:0}9.28%,96.99%{opacity:1}100%{opacity:0}}.a100{animation:a100 16.60379000001849s linear infinite}
+@keyframes a101{0%,9.43%{opacity:0}9.44%,96.99%{opacity:1}100%{opacity:0}}.a101{animation:a101 16.60379000001849s linear infinite}
+@keyframes a102{0%,9.50%{opacity:0}9.51%,96.99%{opacity:1}100%{opacity:0}}.a102{animation:a102 16.60379000001849s linear infinite}
+@keyframes a103{0%,9.58%{opacity:0}9.59%,96.99%{opacity:1}100%{opacity:0}}.a103{animation:a103 16.60379000001849s linear infinite}
+@keyframes a104{0%,9.66%{opacity:0}9.67%,96.99%{opacity:1}100%{opacity:0}}.a104{animation:a104 16.60379000001849s linear infinite}
+@keyframes a105{0%,9.74%{opacity:0}9.75%,96.99%{opacity:1}100%{opacity:0}}.a105{animation:a105 16.60379000001849s linear infinite}
+@keyframes a106{0%,9.81%{opacity:0}9.82%,96.99%{opacity:1}100%{opacity:0}}.a106{animation:a106 16.60379000001849s linear infinite}
+@keyframes a107{0%,9.89%{opacity:0}9.90%,96.99%{opacity:1}100%{opacity:0}}.a107{animation:a107 16.60379000001849s linear infinite}
+@keyframes a108{0%,9.97%{opacity:0}9.98%,96.99%{opacity:1}100%{opacity:0}}.a108{animation:a108 16.60379000001849s linear infinite}
+@keyframes a109{0%,10.04%{opacity:0}10.05%,96.99%{opacity:1}100%{opacity:0}}.a109{animation:a109 16.60379000001849s linear infinite}
+@keyframes a110{0%,10.12%{opacity:0}10.13%,96.99%{opacity:1}100%{opacity:0}}.a110{animation:a110 16.60379000001849s linear infinite}
+@keyframes a111{0%,10.20%{opacity:0}10.21%,96.99%{opacity:1}100%{opacity:0}}.a111{animation:a111 16.60379000001849s linear infinite}
+@keyframes a112{0%,10.28%{opacity:0}10.29%,96.99%{opacity:1}100%{opacity:0}}.a112{animation:a112 16.60379000001849s linear infinite}
+@keyframes a113{0%,10.35%{opacity:0}10.36%,96.99%{opacity:1}100%{opacity:0}}.a113{animation:a113 16.60379000001849s linear infinite}
+@keyframes a114{0%,10.43%{opacity:0}10.44%,96.99%{opacity:1}100%{opacity:0}}.a114{animation:a114 16.60379000001849s linear infinite}
+@keyframes a115{0%,10.51%{opacity:0}10.52%,96.99%{opacity:1}100%{opacity:0}}.a115{animation:a115 16.60379000001849s linear infinite}
+@keyframes a116{0%,10.59%{opacity:0}10.60%,96.99%{opacity:1}100%{opacity:0}}.a116{animation:a116 16.60379000001849s linear infinite}
+@keyframes a117{0%,10.66%{opacity:0}10.67%,96.99%{opacity:1}100%{opacity:0}}.a117{animation:a117 16.60379000001849s linear infinite}
 @keyframes a118{0%,3.01%{transform:scaleX(0)}80.73%,96.99%{transform:scaleX(1)}100%{transform:scaleX(1)}}.a118{animation:a118 16.60379000001849s linear infinite}
 @keyframes a119{0%,3.01%{opacity:0}3.02%,6.89%{opacity:1}6.90%,100%{opacity:0}}.a119{animation:a119 16.60379000001849s linear infinite}
 @keyframes a120{0%,6.90%{opacity:0}6.91%,10.77%{opacity:1}10.78%,100%{opacity:0}}.a120{animation:a120 16.60379000001849s linear infinite}
@@ -143,124 +143,129 @@
 @keyframes a141{0%,4.57%{opacity:0}4.58%,96.99%{opacity:1}100%{opacity:0}}.a141{animation:a141 16.60379000001849s linear infinite}
 @keyframes a142{0%,5.34%{opacity:0}5.35%,96.99%{opacity:1}100%{opacity:0}}.a142{animation:a142 16.60379000001849s linear infinite}
 @keyframes a143{0%,6.12%{opacity:0}6.13%,96.99%{opacity:1}100%{opacity:0}}.a143{animation:a143 16.60379000001849s linear infinite}
-@keyframes a144{0%,7.67%{opacity:0}7.68%,96.99%{opacity:1}100%{opacity:0}}.a144{animation:a144 16.60379000001849s linear infinite}
-@keyframes a145{0%,8.45%{opacity:0}8.46%,96.99%{opacity:1}100%{opacity:0}}.a145{animation:a145 16.60379000001849s linear infinite}
-@keyframes a146{0%,9.23%{opacity:0}9.24%,96.99%{opacity:1}100%{opacity:0}}.a146{animation:a146 16.60379000001849s linear infinite}
-@keyframes a147{0%,10.01%{opacity:0}10.02%,96.99%{opacity:1}100%{opacity:0}}.a147{animation:a147 16.60379000001849s linear infinite}
-@keyframes a148{0%,11.56%{opacity:0}11.57%,96.99%{opacity:1}100%{opacity:0}}.a148{animation:a148 16.60379000001849s linear infinite}
-@keyframes a149{0%,12.34%{opacity:0}12.35%,96.99%{opacity:1}100%{opacity:0}}.a149{animation:a149 16.60379000001849s linear infinite}
-@keyframes a150{0%,13.11%{opacity:0}13.12%,96.99%{opacity:1}100%{opacity:0}}.a150{animation:a150 16.60379000001849s linear infinite}
-@keyframes a151{0%,13.89%{opacity:0}13.90%,96.99%{opacity:1}100%{opacity:0}}.a151{animation:a151 16.60379000001849s linear infinite}
-@keyframes a152{0%,15.45%{opacity:0}15.46%,96.99%{opacity:1}100%{opacity:0}}.a152{animation:a152 16.60379000001849s linear infinite}
-@keyframes a153{0%,16.22%{opacity:0}16.23%,96.99%{opacity:1}100%{opacity:0}}.a153{animation:a153 16.60379000001849s linear infinite}
-@keyframes a154{0%,17.00%{opacity:0}17.01%,96.99%{opacity:1}100%{opacity:0}}.a154{animation:a154 16.60379000001849s linear infinite}
-@keyframes a155{0%,17.78%{opacity:0}17.79%,96.99%{opacity:1}100%{opacity:0}}.a155{animation:a155 16.60379000001849s linear infinite}
-@keyframes a156{0%,19.33%{opacity:0}19.34%,96.99%{opacity:1}100%{opacity:0}}.a156{animation:a156 16.60379000001849s linear infinite}
-@keyframes a157{0%,20.11%{opacity:0}20.12%,96.99%{opacity:1}100%{opacity:0}}.a157{animation:a157 16.60379000001849s linear infinite}
-@keyframes a158{0%,20.89%{opacity:0}20.90%,96.99%{opacity:1}100%{opacity:0}}.a158{animation:a158 16.60379000001849s linear infinite}
-@keyframes a159{0%,21.66%{opacity:0}21.67%,96.99%{opacity:1}100%{opacity:0}}.a159{animation:a159 16.60379000001849s linear infinite}
-@keyframes a160{0%,23.22%{opacity:0}23.23%,96.99%{opacity:1}100%{opacity:0}}.a160{animation:a160 16.60379000001849s linear infinite}
-@keyframes a161{0%,23.99%{opacity:0}24.00%,96.99%{opacity:1}100%{opacity:0}}.a161{animation:a161 16.60379000001849s linear infinite}
-@keyframes a162{0%,24.77%{opacity:0}24.78%,96.99%{opacity:1}100%{opacity:0}}.a162{animation:a162 16.60379000001849s linear infinite}
-@keyframes a163{0%,25.55%{opacity:0}25.56%,96.99%{opacity:1}100%{opacity:0}}.a163{animation:a163 16.60379000001849s linear infinite}
-@keyframes a164{0%,26.33%{opacity:0}26.34%,96.99%{opacity:1}100%{opacity:0}}.a164{animation:a164 16.60379000001849s linear infinite}
-@keyframes a165{0%,27.10%{opacity:0}27.11%,96.99%{opacity:1}100%{opacity:0}}.a165{animation:a165 16.60379000001849s linear infinite}
-@keyframes a166{0%,27.88%{opacity:0}27.89%,96.99%{opacity:1}100%{opacity:0}}.a166{animation:a166 16.60379000001849s linear infinite}
-@keyframes a167{0%,28.66%{opacity:0}28.67%,96.99%{opacity:1}100%{opacity:0}}.a167{animation:a167 16.60379000001849s linear infinite}
-@keyframes a168{0%,29.43%{opacity:0}29.44%,96.99%{opacity:1}100%{opacity:0}}.a168{animation:a168 16.60379000001849s linear infinite}
-@keyframes a169{0%,30.21%{opacity:0}30.22%,96.99%{opacity:1}100%{opacity:0}}.a169{animation:a169 16.60379000001849s linear infinite}
-@keyframes a170{0%,30.99%{opacity:0}31.00%,96.99%{opacity:1}100%{opacity:0}}.a170{animation:a170 16.60379000001849s linear infinite}
-@keyframes a171{0%,31.77%{opacity:0}31.78%,96.99%{opacity:1}100%{opacity:0}}.a171{animation:a171 16.60379000001849s linear infinite}
-@keyframes a172{0%,32.54%{opacity:0}32.55%,96.99%{opacity:1}100%{opacity:0}}.a172{animation:a172 16.60379000001849s linear infinite}
-@keyframes a173{0%,33.32%{opacity:0}33.33%,96.99%{opacity:1}100%{opacity:0}}.a173{animation:a173 16.60379000001849s linear infinite}
-@keyframes a174{0%,34.10%{opacity:0}34.11%,96.99%{opacity:1}100%{opacity:0}}.a174{animation:a174 16.60379000001849s linear infinite}
-@keyframes a175{0%,34.87%{opacity:0}34.88%,96.99%{opacity:1}100%{opacity:0}}.a175{animation:a175 16.60379000001849s linear infinite}
-@keyframes a176{0%,35.65%{opacity:0}35.66%,96.99%{opacity:1}100%{opacity:0}}.a176{animation:a176 16.60379000001849s linear infinite}
-@keyframes a177{0%,36.43%{opacity:0}36.44%,96.99%{opacity:1}100%{opacity:0}}.a177{animation:a177 16.60379000001849s linear infinite}
-@keyframes a178{0%,37.21%{opacity:0}37.22%,96.99%{opacity:1}100%{opacity:0}}.a178{animation:a178 16.60379000001849s linear infinite}
-@keyframes a179{0%,37.98%{opacity:0}37.99%,96.99%{opacity:1}100%{opacity:0}}.a179{animation:a179 16.60379000001849s linear infinite}
-@keyframes a180{0%,39.54%{opacity:0}39.55%,96.99%{opacity:1}100%{opacity:0}}.a180{animation:a180 16.60379000001849s linear infinite}
-@keyframes a181{0%,40.32%{opacity:0}40.33%,96.99%{opacity:1}100%{opacity:0}}.a181{animation:a181 16.60379000001849s linear infinite}
-@keyframes a182{0%,41.09%{opacity:0}41.10%,96.99%{opacity:1}100%{opacity:0}}.a182{animation:a182 16.60379000001849s linear infinite}
-@keyframes a183{0%,41.87%{opacity:0}41.88%,96.99%{opacity:1}100%{opacity:0}}.a183{animation:a183 16.60379000001849s linear infinite}
-@keyframes a184{0%,42.65%{opacity:0}42.66%,96.99%{opacity:1}100%{opacity:0}}.a184{animation:a184 16.60379000001849s linear infinite}
-@keyframes a185{0%,43.42%{opacity:0}43.43%,96.99%{opacity:1}100%{opacity:0}}.a185{animation:a185 16.60379000001849s linear infinite}
-@keyframes a186{0%,44.20%{opacity:0}44.21%,96.99%{opacity:1}100%{opacity:0}}.a186{animation:a186 16.60379000001849s linear infinite}
-@keyframes a187{0%,44.98%{opacity:0}44.99%,96.99%{opacity:1}100%{opacity:0}}.a187{animation:a187 16.60379000001849s linear infinite}
-@keyframes a188{0%,45.76%{opacity:0}45.77%,96.99%{opacity:1}100%{opacity:0}}.a188{animation:a188 16.60379000001849s linear infinite}
-@keyframes a189{0%,46.53%{opacity:0}46.54%,96.99%{opacity:1}100%{opacity:0}}.a189{animation:a189 16.60379000001849s linear infinite}
-@keyframes a190{0%,47.31%{opacity:0}47.32%,96.99%{opacity:1}100%{opacity:0}}.a190{animation:a190 16.60379000001849s linear infinite}
-@keyframes a191{0%,48.09%{opacity:0}48.10%,96.99%{opacity:1}100%{opacity:0}}.a191{animation:a191 16.60379000001849s linear infinite}
-@keyframes a192{0%,48.86%{opacity:0}48.87%,96.99%{opacity:1}100%{opacity:0}}.a192{animation:a192 16.60379000001849s linear infinite}
-@keyframes a193{0%,49.64%{opacity:0}49.65%,96.99%{opacity:1}100%{opacity:0}}.a193{animation:a193 16.60379000001849s linear infinite}
-@keyframes a194{0%,50.42%{opacity:0}50.43%,96.99%{opacity:1}100%{opacity:0}}.a194{animation:a194 16.60379000001849s linear infinite}
-@keyframes a195{0%,51.97%{opacity:0}51.98%,96.99%{opacity:1}100%{opacity:0}}.a195{animation:a195 16.60379000001849s linear infinite}
-@keyframes a196{0%,52.75%{opacity:0}52.76%,96.99%{opacity:1}100%{opacity:0}}.a196{animation:a196 16.60379000001849s linear infinite}
-@keyframes a197{0%,53.53%{opacity:0}53.54%,96.99%{opacity:1}100%{opacity:0}}.a197{animation:a197 16.60379000001849s linear infinite}
-@keyframes a198{0%,54.30%{opacity:0}54.31%,96.99%{opacity:1}100%{opacity:0}}.a198{animation:a198 16.60379000001849s linear infinite}
-@keyframes a199{0%,55.08%{opacity:0}55.09%,96.99%{opacity:1}100%{opacity:0}}.a199{animation:a199 16.60379000001849s linear infinite}
-@keyframes a200{0%,55.86%{opacity:0}55.87%,96.99%{opacity:1}100%{opacity:0}}.a200{animation:a200 16.60379000001849s linear infinite}
-@keyframes a201{0%,56.64%{opacity:0}56.65%,96.99%{opacity:1}100%{opacity:0}}.a201{animation:a201 16.60379000001849s linear infinite}
-@keyframes a202{0%,57.41%{opacity:0}57.42%,96.99%{opacity:1}100%{opacity:0}}.a202{animation:a202 16.60379000001849s linear infinite}
-@keyframes a203{0%,58.19%{opacity:0}58.20%,96.99%{opacity:1}100%{opacity:0}}.a203{animation:a203 16.60379000001849s linear infinite}
-@keyframes a204{0%,58.97%{opacity:0}58.98%,96.99%{opacity:1}100%{opacity:0}}.a204{animation:a204 16.60379000001849s linear infinite}
-@keyframes a205{0%,59.74%{opacity:0}59.75%,96.99%{opacity:1}100%{opacity:0}}.a205{animation:a205 16.60379000001849s linear infinite}
-@keyframes a206{0%,60.52%{opacity:0}60.53%,96.99%{opacity:1}100%{opacity:0}}.a206{animation:a206 16.60379000001849s linear infinite}
-@keyframes a207{0%,61.30%{opacity:0}61.31%,96.99%{opacity:1}100%{opacity:0}}.a207{animation:a207 16.60379000001849s linear infinite}
-@keyframes a208{0%,62.08%{opacity:0}62.09%,96.99%{opacity:1}100%{opacity:0}}.a208{animation:a208 16.60379000001849s linear infinite}
-@keyframes a209{0%,62.85%{opacity:0}62.86%,96.99%{opacity:1}100%{opacity:0}}.a209{animation:a209 16.60379000001849s linear infinite}
-@keyframes a210{0%,63.63%{opacity:0}63.64%,96.99%{opacity:1}100%{opacity:0}}.a210{animation:a210 16.60379000001849s linear infinite}
-@keyframes a211{0%,64.41%{opacity:0}64.42%,96.99%{opacity:1}100%{opacity:0}}.a211{animation:a211 16.60379000001849s linear infinite}
-@keyframes a212{0%,65.18%{opacity:0}65.19%,96.99%{opacity:1}100%{opacity:0}}.a212{animation:a212 16.60379000001849s linear infinite}
-@keyframes a213{0%,65.96%{opacity:0}65.97%,96.99%{opacity:1}100%{opacity:0}}.a213{animation:a213 16.60379000001849s linear infinite}
-@keyframes a214{0%,67.52%{opacity:0}67.53%,96.99%{opacity:1}100%{opacity:0}}.a214{animation:a214 16.60379000001849s linear infinite}
-@keyframes a215{0%,68.29%{opacity:0}68.30%,96.99%{opacity:1}100%{opacity:0}}.a215{animation:a215 16.60379000001849s linear infinite}
-@keyframes a216{0%,69.07%{opacity:0}69.08%,96.99%{opacity:1}100%{opacity:0}}.a216{animation:a216 16.60379000001849s linear infinite}
-@keyframes a217{0%,69.85%{opacity:0}69.86%,96.99%{opacity:1}100%{opacity:0}}.a217{animation:a217 16.60379000001849s linear infinite}
-@keyframes a218{0%,70.62%{opacity:0}70.63%,96.99%{opacity:1}100%{opacity:0}}.a218{animation:a218 16.60379000001849s linear infinite}
-@keyframes a219{0%,71.40%{opacity:0}71.41%,96.99%{opacity:1}100%{opacity:0}}.a219{animation:a219 16.60379000001849s linear infinite}
-@keyframes a220{0%,72.18%{opacity:0}72.19%,96.99%{opacity:1}100%{opacity:0}}.a220{animation:a220 16.60379000001849s linear infinite}
-@keyframes a221{0%,72.96%{opacity:0}72.97%,96.99%{opacity:1}100%{opacity:0}}.a221{animation:a221 16.60379000001849s linear infinite}
-@keyframes a222{0%,73.73%{opacity:0}73.74%,96.99%{opacity:1}100%{opacity:0}}.a222{animation:a222 16.60379000001849s linear infinite}
-@keyframes a223{0%,74.51%{opacity:0}74.52%,96.99%{opacity:1}100%{opacity:0}}.a223{animation:a223 16.60379000001849s linear infinite}
-@keyframes a224{0%,75.29%{opacity:0}75.30%,96.99%{opacity:1}100%{opacity:0}}.a224{animation:a224 16.60379000001849s linear infinite}
-@keyframes a225{0%,76.06%{opacity:0}76.07%,96.99%{opacity:1}100%{opacity:0}}.a225{animation:a225 16.60379000001849s linear infinite}
-@keyframes a226{0%,76.84%{opacity:0}76.85%,96.99%{opacity:1}100%{opacity:0}}.a226{animation:a226 16.60379000001849s linear infinite}
-@keyframes a227{0%,77.62%{opacity:0}77.63%,96.99%{opacity:1}100%{opacity:0}}.a227{animation:a227 16.60379000001849s linear infinite}
-@keyframes a228{0%,78.40%{opacity:0}78.41%,96.99%{opacity:1}100%{opacity:0}}.a228{animation:a228 16.60379000001849s linear infinite}
-@keyframes a229{0%,79.17%{opacity:0}79.18%,96.99%{opacity:1}100%{opacity:0}}.a229{animation:a229 16.60379000001849s linear infinite}
-@keyframes a230{0%,79.95%{opacity:0}79.96%,96.99%{opacity:1}100%{opacity:0}}.a230{animation:a230 16.60379000001849s linear infinite}
+@keyframes a144{0%,6.90%{opacity:0}6.91%,96.99%{opacity:1}100%{opacity:0}}.a144{animation:a144 16.60379000001849s linear infinite}
+@keyframes a145{0%,7.67%{opacity:0}7.68%,96.99%{opacity:1}100%{opacity:0}}.a145{animation:a145 16.60379000001849s linear infinite}
+@keyframes a146{0%,8.45%{opacity:0}8.46%,96.99%{opacity:1}100%{opacity:0}}.a146{animation:a146 16.60379000001849s linear infinite}
+@keyframes a147{0%,9.23%{opacity:0}9.24%,96.99%{opacity:1}100%{opacity:0}}.a147{animation:a147 16.60379000001849s linear infinite}
+@keyframes a148{0%,10.01%{opacity:0}10.02%,96.99%{opacity:1}100%{opacity:0}}.a148{animation:a148 16.60379000001849s linear infinite}
+@keyframes a149{0%,10.78%{opacity:0}10.79%,96.99%{opacity:1}100%{opacity:0}}.a149{animation:a149 16.60379000001849s linear infinite}
+@keyframes a150{0%,11.56%{opacity:0}11.57%,96.99%{opacity:1}100%{opacity:0}}.a150{animation:a150 16.60379000001849s linear infinite}
+@keyframes a151{0%,12.34%{opacity:0}12.35%,96.99%{opacity:1}100%{opacity:0}}.a151{animation:a151 16.60379000001849s linear infinite}
+@keyframes a152{0%,13.11%{opacity:0}13.12%,96.99%{opacity:1}100%{opacity:0}}.a152{animation:a152 16.60379000001849s linear infinite}
+@keyframes a153{0%,13.89%{opacity:0}13.90%,96.99%{opacity:1}100%{opacity:0}}.a153{animation:a153 16.60379000001849s linear infinite}
+@keyframes a154{0%,14.67%{opacity:0}14.68%,96.99%{opacity:1}100%{opacity:0}}.a154{animation:a154 16.60379000001849s linear infinite}
+@keyframes a155{0%,15.45%{opacity:0}15.46%,96.99%{opacity:1}100%{opacity:0}}.a155{animation:a155 16.60379000001849s linear infinite}
+@keyframes a156{0%,16.22%{opacity:0}16.23%,96.99%{opacity:1}100%{opacity:0}}.a156{animation:a156 16.60379000001849s linear infinite}
+@keyframes a157{0%,17.00%{opacity:0}17.01%,96.99%{opacity:1}100%{opacity:0}}.a157{animation:a157 16.60379000001849s linear infinite}
+@keyframes a158{0%,17.78%{opacity:0}17.79%,96.99%{opacity:1}100%{opacity:0}}.a158{animation:a158 16.60379000001849s linear infinite}
+@keyframes a159{0%,18.55%{opacity:0}18.56%,96.99%{opacity:1}100%{opacity:0}}.a159{animation:a159 16.60379000001849s linear infinite}
+@keyframes a160{0%,19.33%{opacity:0}19.34%,96.99%{opacity:1}100%{opacity:0}}.a160{animation:a160 16.60379000001849s linear infinite}
+@keyframes a161{0%,20.11%{opacity:0}20.12%,96.99%{opacity:1}100%{opacity:0}}.a161{animation:a161 16.60379000001849s linear infinite}
+@keyframes a162{0%,20.89%{opacity:0}20.90%,96.99%{opacity:1}100%{opacity:0}}.a162{animation:a162 16.60379000001849s linear infinite}
+@keyframes a163{0%,21.66%{opacity:0}21.67%,96.99%{opacity:1}100%{opacity:0}}.a163{animation:a163 16.60379000001849s linear infinite}
+@keyframes a164{0%,22.44%{opacity:0}22.45%,96.99%{opacity:1}100%{opacity:0}}.a164{animation:a164 16.60379000001849s linear infinite}
+@keyframes a165{0%,23.22%{opacity:0}23.23%,96.99%{opacity:1}100%{opacity:0}}.a165{animation:a165 16.60379000001849s linear infinite}
+@keyframes a166{0%,23.99%{opacity:0}24.00%,96.99%{opacity:1}100%{opacity:0}}.a166{animation:a166 16.60379000001849s linear infinite}
+@keyframes a167{0%,24.77%{opacity:0}24.78%,96.99%{opacity:1}100%{opacity:0}}.a167{animation:a167 16.60379000001849s linear infinite}
+@keyframes a168{0%,25.55%{opacity:0}25.56%,96.99%{opacity:1}100%{opacity:0}}.a168{animation:a168 16.60379000001849s linear infinite}
+@keyframes a169{0%,26.33%{opacity:0}26.34%,96.99%{opacity:1}100%{opacity:0}}.a169{animation:a169 16.60379000001849s linear infinite}
+@keyframes a170{0%,27.10%{opacity:0}27.11%,96.99%{opacity:1}100%{opacity:0}}.a170{animation:a170 16.60379000001849s linear infinite}
+@keyframes a171{0%,27.88%{opacity:0}27.89%,96.99%{opacity:1}100%{opacity:0}}.a171{animation:a171 16.60379000001849s linear infinite}
+@keyframes a172{0%,28.66%{opacity:0}28.67%,96.99%{opacity:1}100%{opacity:0}}.a172{animation:a172 16.60379000001849s linear infinite}
+@keyframes a173{0%,29.43%{opacity:0}29.44%,96.99%{opacity:1}100%{opacity:0}}.a173{animation:a173 16.60379000001849s linear infinite}
+@keyframes a174{0%,30.21%{opacity:0}30.22%,96.99%{opacity:1}100%{opacity:0}}.a174{animation:a174 16.60379000001849s linear infinite}
+@keyframes a175{0%,30.99%{opacity:0}31.00%,96.99%{opacity:1}100%{opacity:0}}.a175{animation:a175 16.60379000001849s linear infinite}
+@keyframes a176{0%,31.77%{opacity:0}31.78%,96.99%{opacity:1}100%{opacity:0}}.a176{animation:a176 16.60379000001849s linear infinite}
+@keyframes a177{0%,32.54%{opacity:0}32.55%,96.99%{opacity:1}100%{opacity:0}}.a177{animation:a177 16.60379000001849s linear infinite}
+@keyframes a178{0%,33.32%{opacity:0}33.33%,96.99%{opacity:1}100%{opacity:0}}.a178{animation:a178 16.60379000001849s linear infinite}
+@keyframes a179{0%,34.10%{opacity:0}34.11%,96.99%{opacity:1}100%{opacity:0}}.a179{animation:a179 16.60379000001849s linear infinite}
+@keyframes a180{0%,34.87%{opacity:0}34.88%,96.99%{opacity:1}100%{opacity:0}}.a180{animation:a180 16.60379000001849s linear infinite}
+@keyframes a181{0%,35.65%{opacity:0}35.66%,96.99%{opacity:1}100%{opacity:0}}.a181{animation:a181 16.60379000001849s linear infinite}
+@keyframes a182{0%,36.43%{opacity:0}36.44%,96.99%{opacity:1}100%{opacity:0}}.a182{animation:a182 16.60379000001849s linear infinite}
+@keyframes a183{0%,37.21%{opacity:0}37.22%,96.99%{opacity:1}100%{opacity:0}}.a183{animation:a183 16.60379000001849s linear infinite}
+@keyframes a184{0%,37.98%{opacity:0}37.99%,96.99%{opacity:1}100%{opacity:0}}.a184{animation:a184 16.60379000001849s linear infinite}
+@keyframes a185{0%,39.54%{opacity:0}39.55%,96.99%{opacity:1}100%{opacity:0}}.a185{animation:a185 16.60379000001849s linear infinite}
+@keyframes a186{0%,40.32%{opacity:0}40.33%,96.99%{opacity:1}100%{opacity:0}}.a186{animation:a186 16.60379000001849s linear infinite}
+@keyframes a187{0%,41.09%{opacity:0}41.10%,96.99%{opacity:1}100%{opacity:0}}.a187{animation:a187 16.60379000001849s linear infinite}
+@keyframes a188{0%,41.87%{opacity:0}41.88%,96.99%{opacity:1}100%{opacity:0}}.a188{animation:a188 16.60379000001849s linear infinite}
+@keyframes a189{0%,42.65%{opacity:0}42.66%,96.99%{opacity:1}100%{opacity:0}}.a189{animation:a189 16.60379000001849s linear infinite}
+@keyframes a190{0%,43.42%{opacity:0}43.43%,96.99%{opacity:1}100%{opacity:0}}.a190{animation:a190 16.60379000001849s linear infinite}
+@keyframes a191{0%,44.20%{opacity:0}44.21%,96.99%{opacity:1}100%{opacity:0}}.a191{animation:a191 16.60379000001849s linear infinite}
+@keyframes a192{0%,44.98%{opacity:0}44.99%,96.99%{opacity:1}100%{opacity:0}}.a192{animation:a192 16.60379000001849s linear infinite}
+@keyframes a193{0%,45.76%{opacity:0}45.77%,96.99%{opacity:1}100%{opacity:0}}.a193{animation:a193 16.60379000001849s linear infinite}
+@keyframes a194{0%,46.53%{opacity:0}46.54%,96.99%{opacity:1}100%{opacity:0}}.a194{animation:a194 16.60379000001849s linear infinite}
+@keyframes a195{0%,47.31%{opacity:0}47.32%,96.99%{opacity:1}100%{opacity:0}}.a195{animation:a195 16.60379000001849s linear infinite}
+@keyframes a196{0%,48.09%{opacity:0}48.10%,96.99%{opacity:1}100%{opacity:0}}.a196{animation:a196 16.60379000001849s linear infinite}
+@keyframes a197{0%,48.86%{opacity:0}48.87%,96.99%{opacity:1}100%{opacity:0}}.a197{animation:a197 16.60379000001849s linear infinite}
+@keyframes a198{0%,49.64%{opacity:0}49.65%,96.99%{opacity:1}100%{opacity:0}}.a198{animation:a198 16.60379000001849s linear infinite}
+@keyframes a199{0%,50.42%{opacity:0}50.43%,96.99%{opacity:1}100%{opacity:0}}.a199{animation:a199 16.60379000001849s linear infinite}
+@keyframes a200{0%,51.97%{opacity:0}51.98%,96.99%{opacity:1}100%{opacity:0}}.a200{animation:a200 16.60379000001849s linear infinite}
+@keyframes a201{0%,52.75%{opacity:0}52.76%,96.99%{opacity:1}100%{opacity:0}}.a201{animation:a201 16.60379000001849s linear infinite}
+@keyframes a202{0%,53.53%{opacity:0}53.54%,96.99%{opacity:1}100%{opacity:0}}.a202{animation:a202 16.60379000001849s linear infinite}
+@keyframes a203{0%,54.30%{opacity:0}54.31%,96.99%{opacity:1}100%{opacity:0}}.a203{animation:a203 16.60379000001849s linear infinite}
+@keyframes a204{0%,55.08%{opacity:0}55.09%,96.99%{opacity:1}100%{opacity:0}}.a204{animation:a204 16.60379000001849s linear infinite}
+@keyframes a205{0%,55.86%{opacity:0}55.87%,96.99%{opacity:1}100%{opacity:0}}.a205{animation:a205 16.60379000001849s linear infinite}
+@keyframes a206{0%,56.64%{opacity:0}56.65%,96.99%{opacity:1}100%{opacity:0}}.a206{animation:a206 16.60379000001849s linear infinite}
+@keyframes a207{0%,57.41%{opacity:0}57.42%,96.99%{opacity:1}100%{opacity:0}}.a207{animation:a207 16.60379000001849s linear infinite}
+@keyframes a208{0%,58.19%{opacity:0}58.20%,96.99%{opacity:1}100%{opacity:0}}.a208{animation:a208 16.60379000001849s linear infinite}
+@keyframes a209{0%,58.97%{opacity:0}58.98%,96.99%{opacity:1}100%{opacity:0}}.a209{animation:a209 16.60379000001849s linear infinite}
+@keyframes a210{0%,59.74%{opacity:0}59.75%,96.99%{opacity:1}100%{opacity:0}}.a210{animation:a210 16.60379000001849s linear infinite}
+@keyframes a211{0%,60.52%{opacity:0}60.53%,96.99%{opacity:1}100%{opacity:0}}.a211{animation:a211 16.60379000001849s linear infinite}
+@keyframes a212{0%,61.30%{opacity:0}61.31%,96.99%{opacity:1}100%{opacity:0}}.a212{animation:a212 16.60379000001849s linear infinite}
+@keyframes a213{0%,62.08%{opacity:0}62.09%,96.99%{opacity:1}100%{opacity:0}}.a213{animation:a213 16.60379000001849s linear infinite}
+@keyframes a214{0%,62.85%{opacity:0}62.86%,96.99%{opacity:1}100%{opacity:0}}.a214{animation:a214 16.60379000001849s linear infinite}
+@keyframes a215{0%,63.63%{opacity:0}63.64%,96.99%{opacity:1}100%{opacity:0}}.a215{animation:a215 16.60379000001849s linear infinite}
+@keyframes a216{0%,64.41%{opacity:0}64.42%,96.99%{opacity:1}100%{opacity:0}}.a216{animation:a216 16.60379000001849s linear infinite}
+@keyframes a217{0%,65.18%{opacity:0}65.19%,96.99%{opacity:1}100%{opacity:0}}.a217{animation:a217 16.60379000001849s linear infinite}
+@keyframes a218{0%,65.96%{opacity:0}65.97%,96.99%{opacity:1}100%{opacity:0}}.a218{animation:a218 16.60379000001849s linear infinite}
+@keyframes a219{0%,67.52%{opacity:0}67.53%,96.99%{opacity:1}100%{opacity:0}}.a219{animation:a219 16.60379000001849s linear infinite}
+@keyframes a220{0%,68.29%{opacity:0}68.30%,96.99%{opacity:1}100%{opacity:0}}.a220{animation:a220 16.60379000001849s linear infinite}
+@keyframes a221{0%,69.07%{opacity:0}69.08%,96.99%{opacity:1}100%{opacity:0}}.a221{animation:a221 16.60379000001849s linear infinite}
+@keyframes a222{0%,69.85%{opacity:0}69.86%,96.99%{opacity:1}100%{opacity:0}}.a222{animation:a222 16.60379000001849s linear infinite}
+@keyframes a223{0%,70.62%{opacity:0}70.63%,96.99%{opacity:1}100%{opacity:0}}.a223{animation:a223 16.60379000001849s linear infinite}
+@keyframes a224{0%,71.40%{opacity:0}71.41%,96.99%{opacity:1}100%{opacity:0}}.a224{animation:a224 16.60379000001849s linear infinite}
+@keyframes a225{0%,72.18%{opacity:0}72.19%,96.99%{opacity:1}100%{opacity:0}}.a225{animation:a225 16.60379000001849s linear infinite}
+@keyframes a226{0%,72.96%{opacity:0}72.97%,96.99%{opacity:1}100%{opacity:0}}.a226{animation:a226 16.60379000001849s linear infinite}
+@keyframes a227{0%,73.73%{opacity:0}73.74%,96.99%{opacity:1}100%{opacity:0}}.a227{animation:a227 16.60379000001849s linear infinite}
+@keyframes a228{0%,74.51%{opacity:0}74.52%,96.99%{opacity:1}100%{opacity:0}}.a228{animation:a228 16.60379000001849s linear infinite}
+@keyframes a229{0%,75.29%{opacity:0}75.30%,96.99%{opacity:1}100%{opacity:0}}.a229{animation:a229 16.60379000001849s linear infinite}
+@keyframes a230{0%,76.06%{opacity:0}76.07%,96.99%{opacity:1}100%{opacity:0}}.a230{animation:a230 16.60379000001849s linear infinite}
+@keyframes a231{0%,76.84%{opacity:0}76.85%,96.99%{opacity:1}100%{opacity:0}}.a231{animation:a231 16.60379000001849s linear infinite}
+@keyframes a232{0%,77.62%{opacity:0}77.63%,96.99%{opacity:1}100%{opacity:0}}.a232{animation:a232 16.60379000001849s linear infinite}
+@keyframes a233{0%,78.40%{opacity:0}78.41%,96.99%{opacity:1}100%{opacity:0}}.a233{animation:a233 16.60379000001849s linear infinite}
+@keyframes a234{0%,79.17%{opacity:0}79.18%,96.99%{opacity:1}100%{opacity:0}}.a234{animation:a234 16.60379000001849s linear infinite}
+@keyframes a235{0%,79.95%{opacity:0}79.96%,96.99%{opacity:1}100%{opacity:0}}.a235{animation:a235 16.60379000001849s linear infinite}
 .grow{transform-box:fill-box;transform-origin:0 50%}
 .hide{opacity:0}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 <rect x="0.5" y="0.5" width="899" height="403" rx="8" fill="#fcfcfb" stroke="#e1e0d9"/>
-<text x="28.0" y="46.0" font-size="23" fill="#0b0b0b" text-anchor="start" font-weight="600">The same story, 3.2× as fast</text>
+<text x="28.0" y="46.0" font-size="23" fill="#0b0b0b" text-anchor="start" font-weight="600">The same story, 10.1× as fast</text>
 <text x="28.0" y="70.0" font-size="14" fill="#52514e" text-anchor="start" font-weight="400">Both engines continue “One day, a small dragon” with the same 100 tokens. Slowed 40× so you can watch.</text>
 <text x="28.0" y="106.0" font-size="16" fill="#0b0b0b" text-anchor="start" font-weight="600">BareMetal</text>
 <rect x="28" y="118" width="400" height="6" rx="3" fill="#e1e0d9"/>
 <rect class="grow a0" x="28" y="118" width="400" height="6" rx="3" fill="#2a78d6"/>
 <g class="hide a1"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">0 tokens · 0 ms</text></g>
-<g class="hide a2"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">5 tokens · 5 ms</text></g>
-<g class="hide a3"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">10 tokens · 10 ms</text></g>
-<g class="hide a4"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">15 tokens · 15 ms</text></g>
-<g class="hide a5"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">20 tokens · 20 ms</text></g>
-<g class="hide a6"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">25 tokens · 25 ms</text></g>
-<g class="hide a7"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">30 tokens · 30 ms</text></g>
-<g class="hide a8"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">35 tokens · 35 ms</text></g>
-<g class="hide a9"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">40 tokens · 40 ms</text></g>
-<g class="hide a10"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">45 tokens · 45 ms</text></g>
-<g class="hide a11"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">50 tokens · 50 ms</text></g>
-<g class="hide a12"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">55 tokens · 55 ms</text></g>
-<g class="hide a13"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">60 tokens · 60 ms</text></g>
-<g class="hide a14"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">65 tokens · 66 ms</text></g>
-<g class="hide a15"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">70 tokens · 71 ms</text></g>
-<g class="hide a16"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">75 tokens · 76 ms</text></g>
-<g class="hide a17"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">80 tokens · 81 ms</text></g>
-<g class="hide a18"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">85 tokens · 86 ms</text></g>
-<g class="hide a19"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">90 tokens · 91 ms</text></g>
-<g class="hide a20"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">95 tokens · 96 ms</text></g>
-<g class="a21"><text x="428.0" y="106.0" font-size="13" fill="#0b0b0b" text-anchor="end" font-weight="600">100 tokens · 101 ms</text></g>
+<g class="hide a2"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">5 tokens · 2 ms</text></g>
+<g class="hide a3"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">10 tokens · 3 ms</text></g>
+<g class="hide a4"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">15 tokens · 5 ms</text></g>
+<g class="hide a5"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">20 tokens · 6 ms</text></g>
+<g class="hide a6"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">25 tokens · 8 ms</text></g>
+<g class="hide a7"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">30 tokens · 10 ms</text></g>
+<g class="hide a8"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">35 tokens · 11 ms</text></g>
+<g class="hide a9"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">40 tokens · 13 ms</text></g>
+<g class="hide a10"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">45 tokens · 14 ms</text></g>
+<g class="hide a11"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">50 tokens · 16 ms</text></g>
+<g class="hide a12"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">55 tokens · 18 ms</text></g>
+<g class="hide a13"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">60 tokens · 19 ms</text></g>
+<g class="hide a14"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">65 tokens · 21 ms</text></g>
+<g class="hide a15"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">70 tokens · 22 ms</text></g>
+<g class="hide a16"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">75 tokens · 24 ms</text></g>
+<g class="hide a17"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">80 tokens · 26 ms</text></g>
+<g class="hide a18"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">85 tokens · 27 ms</text></g>
+<g class="hide a19"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">90 tokens · 29 ms</text></g>
+<g class="hide a20"><text x="428.0" y="106.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="400">95 tokens · 30 ms</text></g>
+<g class="a21"><text x="428.0" y="106.0" font-size="13" fill="#0b0b0b" text-anchor="end" font-weight="600">100 tokens · 32 ms</text></g>
 <text x="28.0" y="156" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#6f6d68">One</text>
 <text x="57.0" y="156" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#6f6d68">day</text>
 <text x="78.8" y="156" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#6f6d68">,</text>
@@ -400,99 +405,99 @@
 <text class="a141" x="689.5" y="156" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">D</text>
 <text class="a142" x="696.8" y="156" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">ara</text>
 <text class="a143" x="725.8" y="156" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">was</text>
-<text class="a37" x="754.8" y="156" textLength="50.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">walking</text>
-<text class="a144" x="812.8" y="156" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">in</text>
-<text class="a145" x="834.5" y="156" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">the</text>
-<text class="a146" x="472.0" y="176" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">forest</text>
-<text class="a147" x="515.5" y="176" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
-<text class="a53" x="530.0" y="176" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">She</text>
-<text class="a148" x="559.0" y="176" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">saw</text>
-<text class="a149" x="588.0" y="176" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">a</text>
-<text class="a150" x="602.5" y="176" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">big</text>
-<text class="a151" x="631.5" y="176" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">tree</text>
-<text class="a68" x="667.8" y="176" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">with</text>
-<text class="a152" x="704.0" y="176" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">a</text>
-<text class="a153" x="718.5" y="176" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">hole</text>
-<text class="a154" x="754.8" y="176" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">in</text>
-<text class="a155" x="776.5" y="176" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">it</text>
-<text class="a83" x="791.0" y="176" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
-<text class="a156" x="805.5" y="176" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">D</text>
-<text class="a157" x="812.8" y="176" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">ara</text>
-<text class="a158" x="472.0" y="196" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">was</text>
-<text class="a159" x="501.0" y="196" textLength="50.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">curious</text>
-<text class="a99" x="559.0" y="196" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">and</text>
-<text class="a160" x="588.0" y="196" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">wanted</text>
-<text class="a161" x="638.8" y="196" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">to</text>
-<text class="a162" x="660.5" y="196" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">see</text>
-<text class="a163" x="689.5" y="196" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">what</text>
-<text class="a164" x="725.8" y="196" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">was</text>
-<text class="a165" x="754.8" y="196" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">inside</text>
-<text class="a166" x="805.5" y="196" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">the</text>
-<text class="a167" x="472.0" y="216" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">hole</text>
-<text class="a168" x="501.0" y="216" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
-<text class="a169" x="515.5" y="216" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">She</text>
-<text class="a170" x="544.5" y="216" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">went</text>
-<text class="a171" x="580.8" y="216" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">closer</text>
-<text class="a172" x="631.5" y="216" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">and</text>
-<text class="a173" x="660.5" y="216" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">saw</text>
-<text class="a174" x="689.5" y="216" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">a</text>
-<text class="a175" x="704.0" y="216" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">little</text>
-<text class="a176" x="754.8" y="216" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">bird</text>
-<text class="a177" x="791.0" y="216" textLength="36.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">named</text>
-<text class="a178" x="472.0" y="236" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">Ben</text>
-<text class="a179" x="493.8" y="236" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
-<text class="a180" x="472.0" y="256" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">"</text>
-<text class="a181" x="479.2" y="256" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">Hi</text>
-<text class="a182" x="493.8" y="256" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">,</text>
-<text class="a183" x="508.2" y="256" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">Ben</text>
-<text class="a184" x="530.0" y="256" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">!"</text>
-<text class="a185" x="551.8" y="256" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">said</text>
-<text class="a186" x="588.0" y="256" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">D</text>
-<text class="a187" x="595.2" y="256" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">ara</text>
-<text class="a188" x="617.0" y="256" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
-<text class="a189" x="631.5" y="256" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">"</text>
-<text class="a190" x="638.8" y="256" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">What</text>
-<text class="a191" x="675.0" y="256" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">are</text>
-<text class="a192" x="704.0" y="256" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">you</text>
-<text class="a193" x="733.0" y="256" textLength="36.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">doing</text>
-<text class="a194" x="769.2" y="256" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">?"</text>
-<text class="a195" x="472.0" y="276" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">"</text>
-<text class="a196" x="479.2" y="276" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">I</text>
-<text class="a197" x="493.8" y="276" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">am</text>
-<text class="a198" x="515.5" y="276" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">trying</text>
-<text class="a199" x="566.2" y="276" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">to</text>
-<text class="a200" x="588.0" y="276" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">open</text>
-<text class="a201" x="624.2" y="276" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">this</text>
-<text class="a202" x="660.5" y="276" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">hole</text>
-<text class="a203" x="689.5" y="276" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">,"</text>
-<text class="a204" x="711.2" y="276" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">said</text>
-<text class="a205" x="747.5" y="276" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">Ben</text>
-<text class="a206" x="769.2" y="276" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
-<text class="a207" x="783.8" y="276" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">"</text>
-<text class="a208" x="791.0" y="276" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">But</text>
-<text class="a209" x="820.0" y="276" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">it</text>
-<text class="a210" x="841.8" y="276" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">is</text>
-<text class="a211" x="472.0" y="296" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">very</text>
-<text class="a212" x="508.2" y="296" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">hard</text>
-<text class="a213" x="537.2" y="296" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">."</text>
-<text class="a214" x="472.0" y="316" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">D</text>
-<text class="a215" x="479.2" y="316" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">ara</text>
-<text class="a216" x="508.2" y="316" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">wanted</text>
-<text class="a217" x="559.0" y="316" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">to</text>
-<text class="a218" x="580.8" y="316" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">help</text>
-<text class="a219" x="617.0" y="316" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">Ben</text>
-<text class="a220" x="638.8" y="316" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
-<text class="a221" x="653.2" y="316" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">She</text>
-<text class="a222" x="682.2" y="316" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">used</text>
-<text class="a223" x="718.5" y="316" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">her</text>
-<text class="a224" x="747.5" y="316" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">big</text>
-<text class="a225" x="776.5" y="316" textLength="36.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">wings</text>
-<text class="a226" x="820.0" y="316" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">to</text>
-<text class="a227" x="472.0" y="336" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">open</text>
-<text class="a228" x="508.2" y="336" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">the</text>
-<text class="a229" x="537.2" y="336" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">hole</text>
-<text class="a230" x="566.2" y="336" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
+<text class="a144" x="754.8" y="156" textLength="50.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">walking</text>
+<text class="a145" x="812.8" y="156" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">in</text>
+<text class="a146" x="834.5" y="156" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">the</text>
+<text class="a147" x="472.0" y="176" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">forest</text>
+<text class="a148" x="515.5" y="176" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
+<text class="a149" x="530.0" y="176" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">She</text>
+<text class="a150" x="559.0" y="176" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">saw</text>
+<text class="a151" x="588.0" y="176" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">a</text>
+<text class="a152" x="602.5" y="176" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">big</text>
+<text class="a153" x="631.5" y="176" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">tree</text>
+<text class="a154" x="667.8" y="176" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">with</text>
+<text class="a155" x="704.0" y="176" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">a</text>
+<text class="a156" x="718.5" y="176" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">hole</text>
+<text class="a157" x="754.8" y="176" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">in</text>
+<text class="a158" x="776.5" y="176" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">it</text>
+<text class="a159" x="791.0" y="176" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
+<text class="a160" x="805.5" y="176" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">D</text>
+<text class="a161" x="812.8" y="176" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">ara</text>
+<text class="a162" x="472.0" y="196" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">was</text>
+<text class="a163" x="501.0" y="196" textLength="50.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">curious</text>
+<text class="a164" x="559.0" y="196" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">and</text>
+<text class="a165" x="588.0" y="196" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">wanted</text>
+<text class="a166" x="638.8" y="196" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">to</text>
+<text class="a167" x="660.5" y="196" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">see</text>
+<text class="a168" x="689.5" y="196" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">what</text>
+<text class="a169" x="725.8" y="196" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">was</text>
+<text class="a170" x="754.8" y="196" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">inside</text>
+<text class="a171" x="805.5" y="196" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">the</text>
+<text class="a172" x="472.0" y="216" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">hole</text>
+<text class="a173" x="501.0" y="216" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
+<text class="a174" x="515.5" y="216" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">She</text>
+<text class="a175" x="544.5" y="216" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">went</text>
+<text class="a176" x="580.8" y="216" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">closer</text>
+<text class="a177" x="631.5" y="216" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">and</text>
+<text class="a178" x="660.5" y="216" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">saw</text>
+<text class="a179" x="689.5" y="216" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">a</text>
+<text class="a180" x="704.0" y="216" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">little</text>
+<text class="a181" x="754.8" y="216" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">bird</text>
+<text class="a182" x="791.0" y="216" textLength="36.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">named</text>
+<text class="a183" x="472.0" y="236" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">Ben</text>
+<text class="a184" x="493.8" y="236" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
+<text class="a185" x="472.0" y="256" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">"</text>
+<text class="a186" x="479.2" y="256" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">Hi</text>
+<text class="a187" x="493.8" y="256" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">,</text>
+<text class="a188" x="508.2" y="256" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">Ben</text>
+<text class="a189" x="530.0" y="256" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">!"</text>
+<text class="a190" x="551.8" y="256" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">said</text>
+<text class="a191" x="588.0" y="256" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">D</text>
+<text class="a192" x="595.2" y="256" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">ara</text>
+<text class="a193" x="617.0" y="256" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
+<text class="a194" x="631.5" y="256" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">"</text>
+<text class="a195" x="638.8" y="256" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">What</text>
+<text class="a196" x="675.0" y="256" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">are</text>
+<text class="a197" x="704.0" y="256" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">you</text>
+<text class="a198" x="733.0" y="256" textLength="36.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">doing</text>
+<text class="a199" x="769.2" y="256" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">?"</text>
+<text class="a200" x="472.0" y="276" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">"</text>
+<text class="a201" x="479.2" y="276" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">I</text>
+<text class="a202" x="493.8" y="276" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">am</text>
+<text class="a203" x="515.5" y="276" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">trying</text>
+<text class="a204" x="566.2" y="276" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">to</text>
+<text class="a205" x="588.0" y="276" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">open</text>
+<text class="a206" x="624.2" y="276" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">this</text>
+<text class="a207" x="660.5" y="276" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">hole</text>
+<text class="a208" x="689.5" y="276" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">,"</text>
+<text class="a209" x="711.2" y="276" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">said</text>
+<text class="a210" x="747.5" y="276" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">Ben</text>
+<text class="a211" x="769.2" y="276" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
+<text class="a212" x="783.8" y="276" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">"</text>
+<text class="a213" x="791.0" y="276" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">But</text>
+<text class="a214" x="820.0" y="276" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">it</text>
+<text class="a215" x="841.8" y="276" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">is</text>
+<text class="a216" x="472.0" y="296" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">very</text>
+<text class="a217" x="508.2" y="296" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">hard</text>
+<text class="a218" x="537.2" y="296" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">."</text>
+<text class="a219" x="472.0" y="316" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">D</text>
+<text class="a220" x="479.2" y="316" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">ara</text>
+<text class="a221" x="508.2" y="316" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">wanted</text>
+<text class="a222" x="559.0" y="316" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">to</text>
+<text class="a223" x="580.8" y="316" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">help</text>
+<text class="a224" x="617.0" y="316" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">Ben</text>
+<text class="a225" x="638.8" y="316" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
+<text class="a226" x="653.2" y="316" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">She</text>
+<text class="a227" x="682.2" y="316" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">used</text>
+<text class="a228" x="718.5" y="316" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">her</text>
+<text class="a229" x="747.5" y="316" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">big</text>
+<text class="a230" x="776.5" y="316" textLength="36.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">wings</text>
+<text class="a231" x="820.0" y="316" textLength="14.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">to</text>
+<text class="a232" x="472.0" y="336" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">open</text>
+<text class="a233" x="508.2" y="336" textLength="21.8" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">the</text>
+<text class="a234" x="537.2" y="336" textLength="29.0" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">hole</text>
+<text class="a235" x="566.2" y="336" textLength="7.2" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">.</text>
 <text class="a139" x="580.8" y="336" textLength="43.5" lengthAdjust="spacingAndGlyphs" font-size="13" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" fill="#0b0b0b">Inside</text>
 <line x1="28" x2="872" y1="360" y2="360" stroke="#e1e0d9"/>
-<text x="28.0" y="384.0" font-size="12" fill="#6f6d68" text-anchor="start" font-weight="400">Real output from tinyllama-15M. Each engine runs at its median time per token, 1.01 ms and 3.23 ms, on one RTX 5080. Data: benchmarks/results/</text>
+<text x="28.0" y="384.0" font-size="12" fill="#6f6d68" text-anchor="start" font-weight="400">Real output from tinyllama-15M. Each engine runs at its median time per token, 0.32 ms and 3.23 ms, on one RTX 5080. Data: benchmarks/results/</text>
 </svg>

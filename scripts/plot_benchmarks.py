@@ -33,8 +33,8 @@ THEMES = {
 
 # (file prefix, chart label, logits_test output, scale maximum, scale step)
 MODELS = (
-    ("", "tinyllama-15M", "Llama, 15M parameters", "logits_test.txt", 1200, 300),
-    ("qwen_", "Qwen2.5 0.5B", "Qwen2, 494M parameters", "qwen_logits_test.txt", 200, 50),
+    ("", "tinyllama-15M", "Llama, 15M parameters", "logits_test.txt", 4000, 1000),
+    ("qwen_", "Qwen2.5 0.5B", "Qwen2, 494M parameters", "qwen_logits_test.txt", 400, 100),
 )
 
 
@@ -146,7 +146,9 @@ def speed_panel(d, c):
             parts.append(text(x0, y + 15, label, 13, c["ink2"]))
             parts.append(bar(left, sx(tps), y, 22, fill))
             parts.append(text(sx(tps) + 6, y + 16, f"{tps:,.0f}", 14, c["ink"], weight=600))
-            parts.append(text(sx(tps) + 6 + 9 * len(f"{tps:,.0f}"), y + 16, f"{ms:.2f} ms", 11, c["ink2"]))
+            value = f"{tps:,.0f}"
+            value_width = 9 * sum(ch.isdigit() for ch in value) + 4 * value.count(",")
+            parts.append(text(sx(tps) + 6 + value_width, y + 16, f"{ms:.2f} ms", 11, c["ink2"]))
 
     worst = max(d["models"], key=lambda m: m["logit_error"])
     parts.append(text(x0, 412, f"{count} of {count}", 22, c["ink"], weight=600))
@@ -215,7 +217,7 @@ def draw(d, theme):
     parts.extend(speed_panel(d, c))
     parts.extend(gemm_panel(d, c))
     parts.append(f'<line x1="28" x2="{width - 28}" y1="456" y2="456" stroke="{c["grid"]}"/>')
-    parts.append(text(28, 478, "Each token multiplies one vector by every weight matrix, which BareMetal does with a matrix-vector kernel. The general", 12, c["muted"]))
+    parts.append(text(28, 478, "BareMetal replays each token's pass as one CUDA graph and multiplies weights with a matrix-vector kernel. The general", 12, c["muted"]))
     parts.append(text(28, 494, "multiply on the right matters for many tokens at once, which the engine does not batch yet. Data: benchmarks/results/", 12, c["muted"]))
     parts.append("</svg>\n")
     return "\n".join(parts)
