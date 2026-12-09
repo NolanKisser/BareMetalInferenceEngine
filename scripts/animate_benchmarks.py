@@ -392,7 +392,9 @@ def draw_race(theme, d, prompt, tokens, vocabulary):
 
 
 def main():
-    data = read_data()
+    # The animations show tinyllama-15M, the first model in the chart
+    chart = read_data()
+    data = {**chart["models"][0], "device": chart["device"]}
     vocabulary = load_vocabulary()
     run = json.loads((RESULTS / "tokens_baremetal_run1.json").read_text())
     tokens, prompt = run["tokens"], run.get("prompt", [1])
@@ -406,7 +408,7 @@ def main():
     for theme in THEMES:
         files = {
             "anim-trace": draw_trace(theme, checks_passed),
-            "anim-predict": draw_predict(theme, predictions, data["logit_error"]),
+            "anim-predict": draw_predict(theme, predictions, f"{data['logit_error']:.5f}"),
             "anim-race": draw_race(theme, data, prompt, tokens, vocabulary),
         }
         for name, content in files.items():

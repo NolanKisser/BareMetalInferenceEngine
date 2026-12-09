@@ -17,8 +17,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install the build tools and CUDA toolkit
         run: |
+          # Only nvcc and the CUDA runtime, from NVIDIA's repo: Ubuntu's
+          # nvidia-cuda-toolkit pulls in several GB this build never uses.
+          wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+          sudo dpkg -i cuda-keyring_1.1-1_all.deb
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends cmake ninja-build g++ nvidia-cuda-toolkit
+          sudo apt-get install -y --no-install-recommends cmake ninja-build g++ cuda-nvcc-12-8 cuda-cudart-dev-12-8
+          echo "/usr/local/cuda-12.8/bin" >> "$GITHUB_PATH"
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=80
       - name: Build every target

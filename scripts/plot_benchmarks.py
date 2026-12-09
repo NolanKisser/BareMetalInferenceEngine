@@ -3,8 +3,8 @@
 Usage: python plot_benchmarks.py
 
 Writes docs/benchmarks-light.svg and docs/benchmarks-dark.svg. Stops if the two
-engines generated different tokens or ran on different GPUs, because the
-comparison would then not be valid.
+engines generated different tokens for a model or any results came from different
+GPUs, because the comparison would then not be valid.
 """
 import json
 import math
@@ -31,6 +31,13 @@ THEMES = {
 }
 
 
+# (file prefix, chart label, logits_test output, scale maximum, scale step)
+MODELS = (
+    ("", "tinyllama-15M", "Llama, 15M parameters", "logits_test.txt", 1000, 250),
+    ("qwen_", "Qwen2.5 0.5B", "Qwen2, 494M parameters", "qwen_logits_test.txt", 100, 25),
+)
+
+
 def load(name):
     return [json.loads((RESULTS / f"{name}_run{run}.json").read_text()) for run in RUNS]
 
@@ -39,25 +46,47 @@ def pooled_median(results, select):
     return statistics.median(sample for result in results for sample in select(result))
 
 
-def read_data():
-    token_bm, token_pt = load("tokens_baremetal"), load("tokens_pytorch")
-    gemm_bm, gemm_pt = load("baremetal"), load("pytorch")
-
+def read_model(prefix, name, kind, logits_file, axis_max, axis_step):
+    token_bm, token_pt = load(f"{prefix}tokens_baremetal"), load(f"{prefix}tokens_pytorch")
     tokens = [result["tokens"] for result in token_bm + token_pt]
     prompts = [result.get("prompt", [1]) for result in token_bm + token_pt]
     if any(prompt != prompts[0] for prompt in prompts):
-        sys.exit("The engines started from different prompts, so their speeds are not comparable.")
+        sys.exit(f"{name}: the engines started from different prompts, so their speeds are not comparable.")
     if any(sequence != tokens[0] for sequence in tokens):
-        sys.exit("The engines generated different tokens, so their speeds are not comparable.")
-    devices = {result["device"] for result in token_bm + token_pt + gemm_bm + gemm_pt}
-    if len(devices) != 1:
-        sys.exit(f"Results come from different GPUs: {sorted(devices)}")
+        sys.exit(f"{name}: the engines generated different tokens, so their speeds are not comparable.")
 
     count = token_bm[0]["generated_tokens"]
-    logit_text = (RESULTS / "logits_test.txt").read_text()
+    logit_text = (RESULTS / logits_file).read_text()
     logit_error = re.search(r"logits at all \d+ positions: worst error ([\d.]+)", logit_text)
     if not logit_error:
-        sys.exit("Could not read the largest logit difference from logits_test.txt")
+        sys.exit(f"Could not read the largest logit difference from {logits_file}")
+    bm_s = pooled_median(token_bm, lambda r: r["samples"])
+    pt_s = pooled_median(token_pt, lambda r: r["samples"])
+    return {
+        "name": name,
+        "kind": kind,
+        "devices": {result["device"] for result in token_bm + token_pt},
+        "token_count": len(tokens[0]),
+        "bm_tps": count / bm_s,
+        "pt_tps": count / pt_s,
+        "bm_ms": 1000 * bm_s / count,
+        "pt_ms": 1000 * pt_s / count,
+        "samples_each": sum(len(r["samples"]) for r in token_bm),
+        "logit_error": float(logit_error.group(1)),
+        "axis_max": axis_max,
+        "axis_step": axis_step,
+    }
+
+
+def read_data():
+    models = [read_model(*model) for model in MODELS]
+    gemm_bm, gemm_pt = load("baremetal"), load("pytorch")
+    devices = {result["device"] for result in gemm_bm + gemm_pt}.union(*(m["devices"] for m in models))
+    if len(devices) != 1:
+        sys.exit(f"Results come from different GPUs: {sorted(devices)}")
+    for m in models:
+        if max(m["bm_tps"], m["pt_tps"]) >= m["axis_max"]:
+            sys.exit(f"{m['name']}: a token rate is past the chart's scale of {m['axis_max']}; raise it in MODELS.")
 
     sizes = [row["n"] for row in gemm_bm[0]["square"]]
     def gflops(results, index):
@@ -66,13 +95,7 @@ def read_data():
 
     return {
         "device": devices.pop().replace("NVIDIA GeForce ", ""),
-        "token_count": len(tokens[0]),
-        "bm_tps": count / pooled_median(token_bm, lambda r: r["samples"]),
-        "pt_tps": count / pooled_median(token_pt, lambda r: r["samples"]),
-        "bm_ms": 1000 * pooled_median(token_bm, lambda r: r["samples"]) / count,
-        "pt_ms": 1000 * pooled_median(token_pt, lambda r: r["samples"]) / count,
-        "samples_each": sum(len(r["samples"]) for r in token_bm),
-        "logit_error": f"{float(logit_error.group(1)):.5f}",
+        "models": models,
         "sizes": sizes,
         "bm_gflops": [gflops(gemm_bm, i) for i in range(len(sizes))],
         "pt_gflops": [gflops(gemm_pt, i) for i in range(len(sizes))],
@@ -97,31 +120,39 @@ def bar(x0, x1, y, height, fill, radius=4):
 
 
 def speed_panel(d, c):
-    x0, plot_width, top, bottom, axis_max = 28, 340, 182, 318, 1000
-    sx = lambda v: x0 + plot_width * v / axis_max
+    """Token rates for each model, each on its own scale, since they differ about tenfold."""
+    x0, label_width, plot_width = 28, 78, 236
+    left = x0 + label_width
+    count = d["models"][0]["token_count"]
     parts = [
         text(x0, 138, "Token generation", 16, c["ink"], weight=600),
-        text(x0, 158, f"Tokens per second, {d['token_count']} tokens, one at a time", 13, c["ink2"]),
+        text(x0, 158, f"Tokens per second, {count} tokens one at a time. Each model has its own scale.", 13, c["ink2"]),
     ]
-    for tick in (0, 250, 500, 750, 1000):
-        color = c["axis"] if tick == 0 else c["grid"]
-        parts.append(f'<line x1="{sx(tick):.1f}" x2="{sx(tick):.1f}" y1="{top}" y2="{bottom}" stroke="{color}"/>')
-        parts.append(text(sx(tick), bottom + 18, f"{tick:,}", 12, c["muted"], "middle"))
-    rows = (
-        ("BareMetal", d["bm_tps"], d["bm_ms"], c["baremetal"], top + 22),
-        ("PyTorch", d["pt_tps"], d["pt_ms"], c["pytorch"], top + 90),
-    )
-    for label, tps, ms, fill, y in rows:
-        parts.append(f'<rect x="{x0 + 1}" y="{y - 22}" width="{plot_width - 2}" height="20" fill="{c["surface"]}"/>')
-        parts.append(text(x0 + 6, y - 6, label, 13, c["ink"], weight=500))
-        parts.append(bar(x0, sx(tps), y, 24, fill))
-        parts.append(text(sx(tps) + 8, y + 17, f"{tps:,.0f}", 15, c["ink"], weight=600))
-        parts.append(text(x0 + 76, y - 6, f"{ms:.2f} ms per token", 12, c["ink2"]))
+    for index, m in enumerate(d["models"]):
+        top = 186 + 104 * index
+        sx = lambda v: left + plot_width * v / m["axis_max"]
+        ratio = m["bm_tps"] / m["pt_tps"]
+        parts.append(text(x0, top, m["name"], 14, c["ink"], weight=600))
+        parts.append(text(x0 + 8 * len(m["name"]) + 8, top, m["kind"], 12, c["muted"]))
+        parts.append(text(left + plot_width + 96, top, f"{ratio:.1f}× PyTorch", 13, c["ink"], "end", weight=600))
+        grid_top, grid_bottom = top + 8, top + 66
+        for tick in range(0, m["axis_max"] + 1, m["axis_step"]):
+            color = c["axis"] if tick == 0 else c["grid"]
+            parts.append(f'<line x1="{sx(tick):.1f}" x2="{sx(tick):.1f}" y1="{grid_top}" y2="{grid_bottom}" stroke="{color}"/>')
+            parts.append(text(sx(tick), grid_bottom + 14, f"{tick:,}", 11, c["muted"], "middle"))
+        rows = (("BareMetal", m["bm_tps"], m["bm_ms"], c["baremetal"], top + 14),
+                ("PyTorch", m["pt_tps"], m["pt_ms"], c["pytorch"], top + 40))
+        for label, tps, ms, fill, y in rows:
+            parts.append(text(x0, y + 15, label, 13, c["ink2"]))
+            parts.append(bar(left, sx(tps), y, 22, fill))
+            parts.append(text(sx(tps) + 6, y + 16, f"{tps:,.0f}", 14, c["ink"], weight=600))
+            parts.append(text(sx(tps) + 6 + 9 * len(f"{tps:,.0f}"), y + 16, f"{ms:.2f} ms", 11, c["ink2"]))
 
-    parts.append(text(x0, 382, f"{d['token_count']} of {d['token_count']}", 24, c["ink"], weight=600))
-    parts.append(text(x0, 402, "generated tokens identical", 13, c["ink2"]))
-    parts.append(text(x0 + 200, 382, d["logit_error"], 24, c["ink"], weight=600))
-    parts.append(text(x0 + 200, 402, "largest logit difference", 13, c["ink2"]))
+    worst = max(d["models"], key=lambda m: m["logit_error"])
+    parts.append(text(x0, 412, f"{count} of {count}", 22, c["ink"], weight=600))
+    parts.append(text(x0, 430, "tokens identical, on both models", 12, c["ink2"]))
+    parts.append(text(x0 + 210, 412, f"{worst['logit_error']:.4f}", 22, c["ink"], weight=600))
+    parts.append(text(x0 + 210, 430, "largest logit difference", 12, c["ink2"]))
     return parts
 
 
@@ -158,21 +189,23 @@ def gemm_panel(d, c):
 
 
 def alt_text(d):
-    return (f"On tinyllama-15M, BareMetal generates {d['bm_tps']:,.0f} tokens per second and PyTorch {d['pt_tps']:,.0f}, "
-            f"with identical tokens. On the matrix multiply kernel, PyTorch reaches {d['pt_gflops'][-1]:,.0f} GFLOP/s "
-            f"and BareMetal {d['bm_gflops'][-1]:,.0f} at size {d['sizes'][-1]:,}.")
+    rates = " ".join(f"On {m['name']}, BareMetal generates {m['bm_tps']:,.0f} tokens per second and PyTorch {m['pt_tps']:,.0f}."
+                     for m in d["models"])
+    return (f"{rates} Both engines generate identical tokens. On the matrix multiply kernel, PyTorch reaches "
+            f"{d['pt_gflops'][-1]:,.0f} GFLOP/s and BareMetal {d['bm_gflops'][-1]:,.0f} at size {d['sizes'][-1]:,}.")
 
 
 def draw(d, theme):
     c = THEMES[theme]
-    width, height = 900, 476
-    ratio = d["bm_tps"] / d["pt_tps"]
+    width, height = 900, 512
+    small, large = d["models"]
+    ratios = [m["bm_tps"] / m["pt_tps"] for m in d["models"]]
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
         f'role="img" aria-label="{escape(alt_text(d), {chr(34): "&quot;"})}" font-family="system-ui, -apple-system, \'Segoe UI\', Roboto, sans-serif">',
         f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="8" fill="{c["surface"]}" stroke="{c["border"]}"/>',
-        text(28, 46, f"{ratio:.1f}× the token rate of PyTorch on a small Llama model", 23, c["ink"], weight=600),
-        text(28, 70, f"tinyllama-15M, greedy generation on one {d['device']}, median of {d['samples_each']} runs per engine", 14, c["ink2"]),
+        text(28, 46, f"{ratios[0]:.1f}× the token rate of PyTorch on {small['name']}, {ratios[1]:.1f}× on {large['name']}", 23, c["ink"], weight=600),
+        text(28, 70, f"Greedy generation in 32-bit floats on one {d['device']}, median of {small['samples_each']} runs per engine and model", 14, c["ink2"]),
     ]
     legend_y = 100
     parts.append(f'<rect x="28" y="{legend_y - 6}" width="16" height="4" rx="2" fill="{c["baremetal"]}"/>')
@@ -181,9 +214,9 @@ def draw(d, theme):
     parts.append(text(152, legend_y, "PyTorch with Hugging Face transformers", 13, c["ink2"]))
     parts.extend(speed_panel(d, c))
     parts.extend(gemm_panel(d, c))
-    parts.append(f'<line x1="28" x2="{width - 28}" y1="426" y2="426" stroke="{c["grid"]}"/>')
-    parts.append(text(28, 448, "One small model only. Larger models spend more of each token in matrix multiplies, where PyTorch is faster,", 12, c["muted"]))
-    parts.append(text(28, 464, "so this lead may shrink or reverse. Data: benchmarks/results/", 12, c["muted"]))
+    parts.append(f'<line x1="28" x2="{width - 28}" y1="456" y2="456" stroke="{c["grid"]}"/>')
+    parts.append(text(28, 478, "The lead shrinks as the model grows: larger models spend more of each token in matrix multiplies, where PyTorch is", 12, c["muted"]))
+    parts.append(text(28, 494, "faster, so it may reverse on larger models still. Data: benchmarks/results/", 12, c["muted"]))
     parts.append("</svg>\n")
     return "\n".join(parts)
 
@@ -195,8 +228,9 @@ def main():
         path = OUTPUT / f"benchmarks-{theme}.svg"
         path.write_text(draw(data, theme), encoding="utf-8")
         print(f"Wrote {path.relative_to(ROOT)}")
-    print(f"Tokens/s: BareMetal {data['bm_tps']:.1f} ({data['bm_ms']:.3f} ms), PyTorch {data['pt_tps']:.1f} ({data['pt_ms']:.3f} ms), "
-          f"ratio {data['bm_tps'] / data['pt_tps']:.2f}, samples each {data['samples_each']}")
+    for m in data["models"]:
+        print(f"{m['name']} tokens/s: BareMetal {m['bm_tps']:.1f} ({m['bm_ms']:.3f} ms), PyTorch {m['pt_tps']:.1f} ({m['pt_ms']:.3f} ms), "
+              f"ratio {m['bm_tps'] / m['pt_tps']:.2f}, samples each {m['samples_each']}, logit error {m['logit_error']}")
     for n, bm, pt in zip(data["sizes"], data["bm_gflops"], data["pt_gflops"]):
         print(f"n={n}: BareMetal {bm:,.0f} GFLOP/s, PyTorch {pt:,.0f} GFLOP/s")
 
