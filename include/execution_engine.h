@@ -78,7 +78,7 @@ private:
     float* k_ = nullptr;
     float* v_ = nullptr;
     float* attention_out_ = nullptr;
-    float* scores_ = nullptr;
+    float* attention_workspace_ = nullptr;
     float* projected_ = nullptr;
     float* gate_ = nullptr;
     float* up_ = nullptr;

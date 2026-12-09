@@ -5,7 +5,7 @@ copies the logits to the host and picks the next token there, as the engine does
 Both programs write the same JSON layout, including the tokens they generated, so
 plot_benchmarks.py can confirm that they did the same work.
 
-Usage: python pytorch_tokens.py <model_dir> [output.json] [--prompt-ids <id> ...]
+Usage: python pytorch_tokens.py <model_dir> [output.json] [--tokens N] [--repetitions N] [--prompt-ids <id> ...]
 
 <model_dir> is either a Hugging Face model directory, with config.json, or an export
 directory, with model_index.txt, as written by export_llama.py or export_gguf.py.
@@ -15,7 +15,8 @@ engines compute with the same numbers.
 
 Generation starts from the prompt, which defaults to the start token 1. All but the
 prompt's last token are fed in before the clock starts, so only the generated
-tokens are timed.
+tokens are timed. --tokens defaults to 100 and --repetitions to 20, as in
+src/benchmark.cpp.
 """
 import json
 import pathlib
@@ -108,6 +109,15 @@ def main():
         at = args.index("--prompt-ids")
         prompt = [int(token) for token in args[at + 1:]]
         args = args[:at]
+    options = {"--tokens": GENERATED_TOKENS, "--repetitions": REPETITIONS}
+    for flag in options:
+        if flag in args:
+            at = args.index(flag)
+            if at + 1 >= len(args) or int(args[at + 1]) < 1:
+                sys.exit(f"{flag} needs a number of at least 1")
+            options[flag] = int(args[at + 1])
+            del args[at:at + 2]
+    generated_tokens, repetitions = options["--tokens"], options["--repetitions"]
     if not 1 <= len(args) <= 2 or not prompt:
         sys.exit(__doc__)
     if not torch.cuda.is_available():
@@ -124,21 +134,23 @@ def main():
             use_safetensors=True,
         )
     model = model.float().to("cuda").eval()
+    # Capped by the context length, as src/benchmark.cpp does
+    generated_tokens = min(generated_tokens, model.config.max_position_embeddings - (len(prompt) - 1))
 
     generate(model, 10, [BOS_TOKEN], DynamicCache())  # warm-up, not timed
 
     samples = []
     tokens = []
-    for _ in range(REPETITIONS):
+    for _ in range(repetitions):
         cache = prefill(model, prompt)
         start = time.perf_counter()
-        tokens = generate(model, GENERATED_TOKENS, prompt, cache)
+        tokens = generate(model, generated_tokens, prompt, cache)
         samples.append(time.perf_counter() - start)
 
     seconds = statistics.median(samples)
     print(f"Device: {torch.cuda.get_device_name(0)}  torch {torch.__version__}  transformers {transformers.__version__}")
     print(f"Model: {model.config.model_type}  Attention: {model.config._attn_implementation}")
-    print(f"Median of {REPETITIONS} repetitions: {seconds * 1000 / GENERATED_TOKENS:.3f} ms per token, {GENERATED_TOKENS / seconds:.1f} tokens/s")
+    print(f"Median of {repetitions} repetitions: {seconds * 1000 / generated_tokens:.3f} ms per token, {generated_tokens / seconds:.1f} tokens/s")
 
     with open(output_path, "w") as file:
         json.dump({
@@ -148,9 +160,9 @@ def main():
             "transformers_version": transformers.__version__,
             "attention": model.config._attn_implementation,
             "device": torch.cuda.get_device_name(0),
-            "generated_tokens": GENERATED_TOKENS,
+            "generated_tokens": generated_tokens,
             "median_s": seconds,
-            "tokens_per_s": GENERATED_TOKENS / seconds,
+            "tokens_per_s": generated_tokens / seconds,
             "samples": samples,
             "prompt": prompt,
             "tokens": tokens,

@@ -262,7 +262,7 @@ void test_attention(int heads, int kv_heads, int head_dim, int max_seq, int seq_
         }
     }
 
-    DeviceBuffer<float> dq(query_count), dk(cache_count), dv(cache_count), dout(query_count), dscores(static_cast<size_t>(heads) * max_seq);
+    DeviceBuffer<float> dq(query_count), dk(cache_count), dv(cache_count), dout(query_count), dscores(attention_workspace_floats(heads, head_dim));
     upload(dq, q);
     upload(dk, k);
     upload(dv, v);
@@ -310,6 +310,9 @@ int main() {
     test_attention(14, 2, 64, 256, 1);    // grouped-query attention, Qwen2.5-0.5B's layout
     test_attention(14, 2, 64, 256, 200);
     test_attention(8, 1, 32, 64, 37);     // multi-query attention
+    test_attention(14, 2, 64, 8192, 31);  // fewer positions than the attention has chunks
+    test_attention(14, 2, 64, 8192, 8000); // a long sequence, many positions per chunk
+    test_attention(4, 2, 128, 512, 300);  // the largest supported head_dim
 
     CUDA_CHECK(cudaGetLastError());
     std::printf("\n%d check(s) failed\n", failures);

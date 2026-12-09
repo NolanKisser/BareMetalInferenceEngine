@@ -18,21 +18,23 @@ This project was designed as an educational, bare-metal approach to serving Larg
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/benchmarks-dark.svg">
-  <img alt="On tinyllama-15M, BareMetal generates 3,117 tokens per second and PyTorch 310. On Qwen2.5 0.5B, BareMetal generates 283 tokens per second and PyTorch 69. Both engines generate identical tokens. On the matrix multiply kernel, PyTorch reaches 38,862 GFLOP/s and BareMetal 4,817 at size 4,096." src="docs/benchmarks-light.svg">
+  <img alt="On tinyllama-15M, BareMetal generates 3,677 tokens per second and PyTorch 310. On Qwen2.5 0.5B, BareMetal generates 296 tokens per second and PyTorch 69. Both engines generate identical tokens. On the matrix multiply kernel, PyTorch reaches 38,862 GFLOP/s and BareMetal 4,817 at size 4,096." src="docs/benchmarks-light.svg">
 </picture>
 
-On `tinyllama-15M`, BareMetal generates tokens 10 times as fast as PyTorch with Hugging Face `transformers`, and both continue "One day, a small dragon" with the same 100 tokens. On the 33 times larger Qwen2.5 0.5B the lead is 4.1 times: BareMetal generates 283 tokens per second and PyTorch 69, again with the same 100 tokens.
+On `tinyllama-15M`, BareMetal generates tokens 12 times as fast as PyTorch with Hugging Face `transformers`, and both continue "One day, a small dragon" with the same 100 tokens. On the 33 times larger Qwen2.5 0.5B the lead is 4.3 times: BareMetal generates 296 tokens per second and PyTorch 69, again with the same 100 tokens. The lead holds for long generations: at 8,000 tokens it is still 3.6 times (see [Longer Generations](#longer-generations)).
 
-Two changes, each found by profiling with Nsight Systems, account for most of this:
+Three changes, each found by profiling with Nsight Systems, account for most of this:
 
 - **A matrix-vector kernel.** Generating one token multiplies a single vector by each weight matrix. The general tiled multiply left 15 of every 16 rows of threads idle, and took 95% of the GPU time on Qwen. A dedicated matrix-vector kernel reads the weights at close to the GPU's memory bandwidth.
 - **CUDA graphs.** A token's pass through the layers is about 550 small kernels, and launching each one from the CPU took longer than running it. The engine now captures the pass once as a CUDA graph and replays it for every token. The token, its position and the attention length are read from GPU memory, so one capture serves every position.
+- **Split attention.** Attention used one block per head, 14 blocks on an 84-processor GPU, and each thread looped over every cached position. It cost more with every token, until by 8,000 tokens BareMetal was no faster than PyTorch. Attention now splits each head's positions into 32 chunks, as in flash-decoding: each block makes one pass over its chunk with an online softmax, and a second kernel merges the chunks.
 
 | Engine version | tinyllama-15M | Qwen2.5 0.5B |
 | --- | --- | --- |
 | Tiled multiply, separate launches | 899 tokens/s | 82 tokens/s |
 | Matrix-vector kernel | 992 tokens/s | 173 tokens/s |
 | Matrix-vector kernel and CUDA graphs | 3,117 tokens/s | 283 tokens/s |
+| All three, with split attention | 3,677 tokens/s | 296 tokens/s |
 
 PyTorch's general matrix multiply is still 8 times as fast at size 4096, but that size matters only for many tokens at once, which the engine does not batch yet.
 
@@ -44,7 +46,7 @@ The engine used to return all zeros, because only one stage did real work. It no
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/anim-trace-dark.svg">
-  <img alt="Animation of one token passing through 12 engine stages. Before, 1 stage did real work and logits were all zeros. After, 11 do, logits match Hugging Face, and 40 of 40 kernel checks pass. The tokenizer is still a placeholder." src="docs/anim-trace-light.svg">
+  <img alt="Animation of one token passing through 12 engine stages. Before, 1 stage did real work and logits were all zeros. After, 11 do, logits match Hugging Face, and 43 of 43 kernel checks pass. The tokenizer is still a placeholder." src="docs/anim-trace-light.svg">
 </picture>
 
 Those zeros meant that every word tied, so the old engine had no prediction to make. It now gives the same probabilities as Hugging Face.
@@ -58,7 +60,7 @@ Here is the output of both engines, slowed 40 times so you can follow it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/anim-race-dark.svg">
-  <img alt="Animation of both engines generating the same story, slowed 40 times. BareMetal finishes 100 tokens in 32 milliseconds and PyTorch in 323." src="docs/anim-race-light.svg">
+  <img alt="Animation of both engines generating the same story, slowed 40 times. BareMetal finishes 100 tokens in 27 milliseconds and PyTorch in 323." src="docs/anim-race-light.svg">
 </picture>
 
 ## Project Structure
@@ -208,7 +210,7 @@ Results on an RTX 5080 with PyTorch 2.11.0, pooled from two runs in `benchmarks/
 These numbers cover matrix multiplies only, so neither one is a token rate. The 32-layer row runs the matrix-vector kernel, as decoding does; before it, BareMetal reached 159 passes per second.
 
 ### 3. Benchmark Token Generation Against PyTorch
-`benchmark` and `benchmarks/pytorch_tokens.py` generate 100 tokens greedily from the same prompt, one at a time with a KV cache, and copy the logits to the host for every token. The prompt, "One day, a small dragon" as token IDs, is fed in before the clock starts; without `--prompt-ids` both start from the start token alone. Each one times 20 repetitions and writes the results as JSON, including the prompt and the tokens it generated.
+`benchmark` and `benchmarks/pytorch_tokens.py` generate 100 tokens greedily (see [Longer Generations](#longer-generations) for more) from the same prompt, one at a time with a KV cache, and copy the logits to the host for every token. The prompt, "One day, a small dragon" as token IDs, is fed in before the clock starts; without `--prompt-ids` both start from the start token alone. Each one times 20 repetitions and writes the results as JSON, including the prompt and the tokens it generated.
 
 ```bash
 ./build/Release/benchmark.exe models/tinyllama-15M/export benchmarks/results/tokens_baremetal_run1.json --prompt-ids 1 3118 2462 29892 263 2319 8338 265
@@ -219,7 +221,7 @@ Results on an RTX 5080 with `tinyllama-15M`, pooled from two runs:
 
 | Engine | Tokens per second | Time per token |
 | --- | --- | --- |
-| BareMetal | 3,117 | 0.32 ms |
+| BareMetal | 3,677 | 0.27 ms |
 | PyTorch 2.11.0 with `transformers` 5.22.1 and SDPA attention | 310 | 3.23 ms |
 
 Both engines generated the same 100 tokens.
@@ -235,10 +237,30 @@ Results on an RTX 5080 with Qwen2.5 0.5B, in 32-bit floats, pooled from two runs
 
 | Engine | Tokens per second | Time per token |
 | --- | --- | --- |
-| BareMetal | 283 | 3.54 ms |
+| BareMetal | 296 | 3.37 ms |
 | PyTorch 2.11.0 with `transformers` 5.22.1 and SDPA attention | 69 | 14.4 ms |
 
-Both engines generated the same 100 tokens. Each token reads about 2 GB of weights (all but the embedding table, of which it needs one row), which the RTX 5080's 960 GB/s could do in about 2.1 ms. An Nsight Systems profile of BareMetal shows the GPU busy for 3.2 ms of each 3.5 ms token, and 84% of that is the matrix-vector kernel.
+Both engines generated the same 100 tokens. Each token reads about 2 GB of weights (all but the embedding table, of which it needs one row), which the RTX 5080's 960 GB/s could do in about 2.1 ms. An Nsight Systems profile of BareMetal shows the GPU busy for 3.1 ms of each 3.4 ms token, and 89% of that is the matrix-vector kernel.
+
+#### Longer Generations
+
+Both scripts take `--tokens N`, 100 by default, and `--repetitions N`, 20 by default. Each new token attends to every earlier one, so attention costs more as the sequence grows. With Qwen2.5 0.5B, which allows 32,768 positions:
+
+```bash
+./build/Release/benchmark.exe models/qwen2.5-0.5b/export benchmarks/results/length/qwen_baremetal_8000.json --tokens 8000 --repetitions 2 --prompt-ids 785 6722 315 9625 374
+~/venvs/torch-cu128/Scripts/python.exe benchmarks/pytorch_tokens.py models/qwen2.5-0.5b/export benchmarks/results/length/qwen_pytorch_8000.json --tokens 8000 --repetitions 2 --prompt-ids 785 6722 315 9625 374
+```
+
+| Tokens generated | Repetitions | BareMetal before split attention | BareMetal | PyTorch | Lead |
+| --- | --- | --- | --- | --- | --- |
+| 100 | 20 | 284 tokens/s | 296 tokens/s | 67 tokens/s | 4.4× |
+| 500 | 10 | 244 tokens/s | 293 tokens/s | 67 tokens/s | 4.4× |
+| 1,000 | 5 | 211 tokens/s | 289 tokens/s | 69 tokens/s | 4.2× |
+| 2,000 | 3 | 172 tokens/s | 284 tokens/s | 69 tokens/s | 4.1× |
+| 4,000 | 3 | 114 tokens/s | 273 tokens/s | 71 tokens/s | 3.8× |
+| 8,000 | 2 | 71 tokens/s | 253 tokens/s | 70 tokens/s | 3.6× |
+
+The rates are averages over the whole generation. Both engines generated the same tokens at every length, all 8,000 included. Before split attention, each token cost about 2 ms more per 1,000 earlier positions, and tokens 4,000 to 8,000 took 19.4 ms each, slower than PyTorch's 14.6 ms. Now they take 4.3 ms each, against 3.4 ms for the first 500. At 8,000 tokens attention is 17% of BareMetal's GPU time. PyTorch's time per token barely changes with length: it is limited by its overhead per token, not by attention. Results are in `benchmarks/results/length/`; TinyLlama allows only 256 positions, so it is not included.
 
 To redraw the chart in [Performance](#performance), save the output of `logits_test` for each model, as `benchmarks/results/logits_test.txt` for TinyLlama and `benchmarks/results/qwen_logits_test.txt` for Qwen. Make sure every result file has both `_run1` and `_run2` versions, and run:
 
@@ -270,7 +292,7 @@ The engine runs small Llama-architecture models, and its logits match Hugging Fa
 | --- | --- |
 | Forward pass and greedy generation | Works, one token at a time, for a batch of one. Each token replays a CUDA graph; `set_use_graphs(false)` launches kernels separately, with identical logits. |
 | GEMM kernel | Works. Input and output must be separate buffers. A single-row multiply, which is every one in decoding, runs a separate matrix-vector kernel. |
-| RMSNorm, RoPE, softmax, SwiGLU and attention kernels | Work |
+| RMSNorm, RoPE, softmax, SwiGLU and attention kernels | Work. Attention splits each head's positions into 32 chunks (flash-decoding) and supports head sizes up to 128. |
 | KV cache | Works |
 | Weight loading | Works for 32-bit float exports. The GGUF export dequantizes Q8_0 and Q4_0 to 32-bit floats; other quantized types are not supported. |
 | Tokenizer | BPE for SentencePiece-style tokenizers, matching Hugging Face. Byte-level BPE (Llama 3, Qwen) is not supported in C++ yet; `scripts/reference_qwen.py` has a Python version. |

@@ -34,9 +34,12 @@ PASS  add in place, size 1000                                worst relative erro
 PASS  kv store writes one position and leaves the rest alone worst relative error 0
 PASS  attention, 1 heads sharing 1 kv heads, 1 of 1 positions worst relative error 0
 PASS  attention, 6 heads sharing 6 kv heads, 1 of 256 positions worst relative error 0
-PASS  attention, 6 heads sharing 6 kv heads, 200 of 256 positions worst relative error 4.21e-08
+PASS  attention, 6 heads sharing 6 kv heads, 200 of 256 positions worst relative error 2.08e-08
 PASS  attention, 14 heads sharing 2 kv heads, 1 of 256 positions worst relative error 0
-PASS  attention, 14 heads sharing 2 kv heads, 200 of 256 positions worst relative error 4.82e-08
-PASS  attention, 8 heads sharing 1 kv heads, 37 of 64 positions worst relative error 4.89e-08
+PASS  attention, 14 heads sharing 2 kv heads, 200 of 256 positions worst relative error 4.12e-08
+PASS  attention, 8 heads sharing 1 kv heads, 37 of 64 positions worst relative error 6.05e-08
+PASS  attention, 14 heads sharing 2 kv heads, 31 of 8192 positions worst relative error 6.08e-08
+PASS  attention, 14 heads sharing 2 kv heads, 8000 of 8192 positions worst relative error 9.16e-09
+PASS  attention, 4 heads sharing 2 kv heads, 300 of 512 positions worst relative error 2.49e-08
 
 0 check(s) failed

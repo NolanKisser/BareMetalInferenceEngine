@@ -36,7 +36,7 @@ ExecutionEngine::ExecutionEngine(std::shared_ptr<MemoryAllocator> allocator, std
     k_ = new_buffer(config_.kv_dim());
     v_ = new_buffer(config_.kv_dim());
     attention_out_ = new_buffer(dim);
-    scores_ = new_buffer(static_cast<size_t>(config_.num_heads) * kv_cache_->get_max_seq_len());
+    attention_workspace_ = new_buffer(attention_workspace_floats(config_.num_heads, config_.head_dim()));
     projected_ = new_buffer(dim);
     gate_ = new_buffer(hidden_dim);
     up_ = new_buffer(hidden_dim);
@@ -175,12 +175,12 @@ void ExecutionEngine::enqueue_layers(bool from_device, int token, int seq_pos) {
             launch_rope(q_, k_, seq_pos_at, head_dim, heads, kv_heads, config_.rope_theta, s);
             launch_kv_store(k_cache, k_, seq_pos_at, kv_heads, head_dim, max_seq_len, s);
             launch_kv_store(v_cache, v_, seq_pos_at, kv_heads, head_dim, max_seq_len, s);
-            launch_attention(attention_out_, q_, k_cache, v_cache, scores_, heads, kv_heads, head_dim, max_seq_len, seq_len_at, s);
+            launch_attention(attention_out_, q_, k_cache, v_cache, attention_workspace_, heads, kv_heads, head_dim, max_seq_len, seq_len_at, s);
         } else {
             launch_rope(q_, k_, seq_pos, head_dim, heads, kv_heads, config_.rope_theta, s);
             launch_kv_store(k_cache, k_, seq_pos, kv_heads, head_dim, max_seq_len, s);
             launch_kv_store(v_cache, v_, seq_pos, kv_heads, head_dim, max_seq_len, s);
-            launch_attention(attention_out_, q_, k_cache, v_cache, scores_, heads, kv_heads, head_dim, max_seq_len, seq_pos + 1, s);
+            launch_attention(attention_out_, q_, k_cache, v_cache, attention_workspace_, heads, kv_heads, head_dim, max_seq_len, seq_pos + 1, s);
         }
         launch_gemm(projected_, attention_out_, w.o_proj, 1, dim, dim, s);
         launch_add(hidden_, hidden_, projected_, dim, s);
