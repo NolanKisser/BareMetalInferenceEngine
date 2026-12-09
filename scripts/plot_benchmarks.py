@@ -33,8 +33,8 @@ THEMES = {
 
 # (file prefix, chart label, logits_test output, scale maximum, scale step)
 MODELS = (
-    ("", "tinyllama-15M", "Llama, 15M parameters", "logits_test.txt", 1000, 250),
-    ("qwen_", "Qwen2.5 0.5B", "Qwen2, 494M parameters", "qwen_logits_test.txt", 100, 25),
+    ("", "tinyllama-15M", "Llama, 15M parameters", "logits_test.txt", 1200, 300),
+    ("qwen_", "Qwen2.5 0.5B", "Qwen2, 494M parameters", "qwen_logits_test.txt", 200, 50),
 )
 
 
@@ -151,7 +151,7 @@ def speed_panel(d, c):
     worst = max(d["models"], key=lambda m: m["logit_error"])
     parts.append(text(x0, 412, f"{count} of {count}", 22, c["ink"], weight=600))
     parts.append(text(x0, 430, "tokens identical, on both models", 12, c["ink2"]))
-    parts.append(text(x0 + 210, 412, f"{worst['logit_error']:.4f}", 22, c["ink"], weight=600))
+    parts.append(text(x0 + 210, 412, f"{worst['logit_error']:.6f}".rstrip("0"), 22, c["ink"], weight=600))
     parts.append(text(x0 + 210, 430, "largest logit difference", 12, c["ink2"]))
     return parts
 
@@ -215,8 +215,8 @@ def draw(d, theme):
     parts.extend(speed_panel(d, c))
     parts.extend(gemm_panel(d, c))
     parts.append(f'<line x1="28" x2="{width - 28}" y1="456" y2="456" stroke="{c["grid"]}"/>')
-    parts.append(text(28, 478, "The lead shrinks as the model grows: larger models spend more of each token in matrix multiplies, where PyTorch is", 12, c["muted"]))
-    parts.append(text(28, 494, "faster, so it may reverse on larger models still. Data: benchmarks/results/", 12, c["muted"]))
+    parts.append(text(28, 478, "Each token multiplies one vector by every weight matrix, which BareMetal does with a matrix-vector kernel. The general", 12, c["muted"]))
+    parts.append(text(28, 494, "multiply on the right matters for many tokens at once, which the engine does not batch yet. Data: benchmarks/results/", 12, c["muted"]))
     parts.append("</svg>\n")
     return "\n".join(parts)
 

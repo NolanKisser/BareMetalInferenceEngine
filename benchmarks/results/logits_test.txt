@@ -1,8 +1,13 @@
+KV Cache Initialized.
+  Layers: 6
+  Max Seq Len: 256
+  Total VRAM Allocated: 3.375 MB
   position   0: token     1, worst logit error 0.000013
-  position   1: token  3118, worst logit error 0.000016
-  position   2: token  2462, worst logit error 0.000026
-  position  47: token   263, worst logit error 0.000018
-PASS  logits at all 48 positions: worst error 0.000033, limit 0.010
+  position   1: token  3118, worst logit error 0.000008
+  position   2: token  2462, worst logit error 0.000029
+  position  47: token   263, worst logit error 0.000009
+PASS  logits at all 48 positions: worst error 0.000029, limit 0.010
 PASS  most likely next token: 0 of 48 positions differ
-PASS  reset, then the whole sequence in one call: worst error 0.000018
+PASS  reset, then the whole sequence in one call: worst error 0.000009
+
 0 check(s) failed
