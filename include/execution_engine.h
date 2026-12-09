@@ -15,6 +15,8 @@ class ExecutionEngine {
 public:
     ExecutionEngine(std::shared_ptr<MemoryAllocator> allocator, std::shared_ptr<KVCache> kv_cache, const ModelConfig& config);
     ~ExecutionEngine();
+    ExecutionEngine(const ExecutionEngine&) = delete;
+    ExecutionEngine& operator=(const ExecutionEngine&) = delete;
 
     // Feeds tokens through the model, extending the sequence held in the KV
     // cache, and returns the logits that follow the last token. Throws
@@ -27,6 +29,11 @@ public:
 
     // Toggle per-pass logging
     void set_verbose(bool verbose) { verbose_ = verbose; }
+
+    // On by default: each token's pass through the layers replays a CUDA graph,
+    // one launch in place of hundreds. Off launches every kernel separately, for
+    // comparison; both give the same logits.
+    void set_use_graphs(bool use_graphs) { use_graphs_ = use_graphs; }
 
 private:
     struct LayerWeights {
@@ -49,6 +56,10 @@ private:
     float* optional_weight(const std::string& name, size_t elements) const;
     float* new_buffer(size_t elements);
     void run_layers(int token);
+    // Queues one token's pass through the layers on stream_. With from_device, the
+    // token, position and attention length are read from step_device_ when the
+    // kernels run, so the queued work can be captured as a graph and replayed.
+    void enqueue_layers(bool from_device, int token, int seq_pos);
 
     std::shared_ptr<MemoryAllocator> allocator_;
     std::shared_ptr<KVCache> kv_cache_;
@@ -75,6 +86,12 @@ private:
     float* logits_ = nullptr;
 
     bool verbose_ = false;
+    bool use_graphs_ = true;
+
+    cudaStream_t stream_ = nullptr;
+    cudaGraphExec_t layers_graph_ = nullptr;  // captured on first use
+    // {token, position, attention length} that the graph reads when it runs
+    std::shared_ptr<DeviceBuffer<int>> step_device_;
 };
 
 #endif // EXECUTION_ENGINE_H

@@ -13,6 +13,9 @@ void launch_rms_norm(float* out, float* in, float* weight, int size, float eps =
 // one token at seq_pos. head_dim must be even. This follows the Hugging Face
 // Llama convention, which pairs element i with element i + head_dim / 2.
 void launch_rope(float* q, float* k, int seq_pos, int head_dim, int num_heads, int num_kv_heads, float theta = 10000.0f, cudaStream_t stream = 0);
+// The same, reading seq_pos from device memory when the kernel runs, so that a
+// CUDA graph captured once can be replayed at every position.
+void launch_rope(float* q, float* k, const int* seq_pos, int head_dim, int num_heads, int num_kv_heads, float theta, cudaStream_t stream);
 
 // 3. Matrix Multiplication (GEMM) - block tiled
 // C = A * B. A is [M x K], B is [K x N], C is [M x N]
@@ -39,6 +42,8 @@ void launch_add(float* out, float* a, float* b, int size, cudaStream_t stream = 
 // 7. Writes one token's keys or values, src [num_heads x head_dim], into a cache
 // laid out as [num_heads x max_seq_len x head_dim].
 void launch_kv_store(float* cache, float* src, int seq_pos, int num_heads, int head_dim, int max_seq_len, cudaStream_t stream = 0);
+// The same, reading seq_pos from device memory when the kernel runs.
+void launch_kv_store(float* cache, float* src, const int* seq_pos, int num_heads, int head_dim, int max_seq_len, cudaStream_t stream);
 
 // 8. Scaled dot-product attention for one query per head, over the first seq_len
 // cached positions. out and q are [num_heads x head_dim]; the caches hold
@@ -46,5 +51,12 @@ void launch_kv_store(float* cache, float* src, int seq_pos, int num_heads, int h
 // attention: query head h reads cache head h / (num_heads / num_kv_heads)).
 // scores is scratch space of at least [num_heads x seq_len]. out must not alias q or the caches.
 void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, int seq_len, cudaStream_t stream = 0);
+// The same, reading seq_len from device memory when the kernels run. Since the
+// length is not known at launch, scores must hold [num_heads x max_seq_len].
+void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, const int* seq_len, cudaStream_t stream);
+
+// 9. Copies row *token of an embedding table [vocab x dim] into out [dim]. The
+// token id is read from device memory when the kernel runs.
+void launch_embedding(float* out, const float* table, const int* token, int dim, cudaStream_t stream = 0);
 
 #endif // KERNELS_CUH
