@@ -14,13 +14,14 @@
 // Measures greedy generation with the KV cache, one token at a time.
 // benchmarks/pytorch_tokens.py runs the same workload and writes the same JSON layout.
 //
-// Usage: benchmark <model_dir> [output.json] [--prompt-ids <id> ...]
+// Usage: benchmark <model_dir> [output.json] [--tokens N] [--repetitions N] [--prompt-ids <id> ...]
 //
 // Generation starts from the prompt, which defaults to the start token 1. All but
 // the prompt's last token are fed in before the clock starts, so only the
-// generated tokens are timed.
+// generated tokens are timed. --tokens (default 100) is capped by the model's
+// context length; --repetitions defaults to 20.
 int main(int argc, char** argv) {
-    const char* usage = "Usage: benchmark <model_dir> [output.json] [--prompt-ids <id> ...]";
+    const char* usage = "Usage: benchmark <model_dir> [output.json] [--tokens N] [--repetitions N] [--prompt-ids <id> ...]";
     if (argc < 2) {
         std::cerr << usage << std::endl;
         return 1;
@@ -30,14 +31,26 @@ int main(int argc, char** argv) {
     try {
         std::string output_path;
         std::vector<int> prompt;
+        int requested_tokens = 100;
+        int repetitions = 20;
         int arg = 2;
-        if (arg < argc && std::string(argv[arg]) != "--prompt-ids") output_path = argv[arg++];
-        if (arg < argc) {
-            if (std::string(argv[arg]) != "--prompt-ids" || arg + 1 >= argc) {
+        if (arg < argc && std::string(argv[arg]).rfind("--", 0) != 0) output_path = argv[arg++];
+        while (arg < argc) {
+            const std::string flag = argv[arg];
+            if (flag == "--prompt-ids" && arg + 1 < argc) {
+                for (++arg; arg < argc; ++arg) prompt.push_back(std::stoi(argv[arg]));
+            } else if ((flag == "--tokens" || flag == "--repetitions") && arg + 1 < argc) {
+                const int value = std::stoi(argv[arg + 1]);
+                if (value < 1) {
+                    std::cerr << flag << " must be at least 1" << std::endl;
+                    return 1;
+                }
+                (flag == "--tokens" ? requested_tokens : repetitions) = value;
+                arg += 2;
+            } else {
                 std::cerr << usage << std::endl;
                 return 1;
             }
-            for (++arg; arg < argc; ++arg) prompt.push_back(std::stoi(argv[arg]));
         }
 
         ModelLoader loader;
@@ -55,8 +68,7 @@ int main(int argc, char** argv) {
         const int bos_token = 1;
         if (prompt.empty()) prompt = {bos_token};
         const std::vector<int> prefill(prompt.begin(), prompt.end() - 1);
-        const int generated_tokens = std::min(100, config.max_seq_len - static_cast<int>(prefill.size()));
-        const int repetitions = 20;
+        const int generated_tokens = std::min(requested_tokens, config.max_seq_len - static_cast<int>(prefill.size()));
 
         // Warm up: first launches pay for context setup and module loading
         int token = bos_token;

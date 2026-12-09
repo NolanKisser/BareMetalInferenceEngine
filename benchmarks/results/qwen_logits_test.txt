@@ -3,12 +3,12 @@ KV Cache Initialized.
   Max Seq Len: 32768
   Total VRAM Allocated: 768 MB
   position   0: token   785, worst logit error 0.000023
-  position   1: token  6722, worst logit error 0.000026
-  position   2: token   315, worst logit error 0.000019
-  position  24: token   374, worst logit error 0.000015
-PASS  logits at all 25 positions: worst error 0.000035, limit 0.010
+  position   1: token  6722, worst logit error 0.000016
+  position   2: token   315, worst logit error 0.000027
+  position  24: token   374, worst logit error 0.000011
+PASS  logits at all 25 positions: worst error 0.000027, limit 0.010
 PASS  most likely next token: 0 of 25 positions differ
-PASS  reset, then the whole sequence in one call: worst error 0.000015
+PASS  reset, then the whole sequence in one call: worst error 0.000011
 PASS  without CUDA graphs: 0 of 25 positions differ from the graph's logits
 
 0 check(s) failed

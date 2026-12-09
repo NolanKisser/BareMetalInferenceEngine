@@ -2,6 +2,8 @@
 #include "cuda_utils.h"
 #include <float.h>
 #include <math.h>
+#include <stdexcept>
+#include <string>
 
 // --- Block-wide reductions ---
 // These need a block whose thread count is a multiple of warpSize, so that
@@ -207,8 +209,7 @@ void launch_rope(float* q, float* k, const int* seq_pos, int head_dim, int num_h
 
 // --- Softmax ---
 // One block per vector. Subtracting the maximum keeps exp() from overflowing.
-__global__ void softmax_kernel(float* x, int size, const int* size_at, int stride) {
-    if (size_at) size = *size_at;
+__global__ void softmax_kernel(float* x, int size, int stride) {
     __shared__ float s_warp_values[kReductionThreads / 32];
     float* vec = x + blockIdx.x * stride;
 
@@ -234,7 +235,7 @@ void launch_softmax(float* x, int size, cudaStream_t stream) {
 }
 
 void launch_softmax_batch(float* x, int size, int num_vectors, int stride, cudaStream_t stream) {
-    softmax_kernel<<<num_vectors, kReductionThreads, 0, stream>>>(x, size, nullptr, stride);
+    softmax_kernel<<<num_vectors, kReductionThreads, 0, stream>>>(x, size, stride);
     CUDA_CHECK(cudaGetLastError());
 }
 
@@ -287,62 +288,160 @@ void launch_kv_store(float* cache, float* src, const int* seq_pos, int num_heads
 
 
 // --- Scaled dot-product attention ---
-// One block per query head. Each thread scores a share of the cached positions.
-// With grouped-query attention, heads_per_kv consecutive query heads share one
-// key/value head.
-// When seq_len_at is set, the length is read from device memory instead of seq_len.
-// Each head's scores start `stride` elements after the previous head's.
-__global__ void attention_scores_kernel(float* scores, float* q, float* k_cache, int head_dim, int max_seq_len, int seq_len, const int* seq_len_at, int stride, int heads_per_kv) {
-    if (seq_len_at) seq_len = *seq_len_at;
-    int head = blockIdx.x;
-    int kv_head = head / heads_per_kv;
-    const float* query = q + head * head_dim;
-    const float* keys = k_cache + static_cast<size_t>(kv_head) * max_seq_len * head_dim;
-    float scale = rsqrtf(static_cast<float>(head_dim));
+// Flash-decoding: each head's cached positions are split into kAttentionSplits
+// chunks, and one block handles one chunk of one head, so even 2 key/value heads
+// keep the whole GPU busy at long lengths. A block makes a single pass over its
+// chunk with an online softmax: each warp takes one key at a time, keeping a
+// running maximum score, the sum of exp(score - maximum), and the weighted sum of
+// values, rescaling them whenever the maximum grows. A second kernel then merges
+// each head's chunks in the same way.
+//
+// The number of chunks is fixed and the chunk length is worked out from seq_len
+// inside the kernel, so the launch does not depend on seq_len and a captured
+// graph can replay it at every length.
+static const int kAttentionSplits = 32;
+static const int kAttentionWarps = 4;
+static const int kAttentionMaxHeadDim = 128;  // each lane holds up to 4 dimensions
+static const int kDimsPerLane = kAttentionMaxHeadDim / 32;
 
-    for (int j = threadIdx.x; j < seq_len; j += blockDim.x) {
-        const float* key = keys + static_cast<size_t>(j) * head_dim;
-        float dot = 0.0f;
-        for (int d = 0; d < head_dim; ++d) {
-            dot += query[d] * key[d];
-        }
-        scores[head * stride + j] = dot * scale;
-    }
+// -infinity from its bit pattern: MSVC's INFINITY macro overflows a constant on purpose, which nvcc warns about.
+__device__ __forceinline__ float negative_infinity() { return __int_as_float(0xff800000); }
+
+size_t attention_workspace_floats(int num_heads, int head_dim) {
+    return static_cast<size_t>(num_heads) * kAttentionSplits * (head_dim + 2);
 }
 
-// One block per head. Each thread computes a share of the output elements.
-__global__ void attention_mix_kernel(float* out, float* weights, float* v_cache, int head_dim, int max_seq_len, int seq_len, const int* seq_len_at, int stride, int heads_per_kv) {
+// Writes, for each (head, chunk), {maximum score, sum of exponentials, weighted values[head_dim]}.
+__global__ void __launch_bounds__(kAttentionWarps * 32)
+attention_split_kernel(float* partial, const float* q, const float* k_cache, const float* v_cache,
+                       int head_dim, int max_seq_len, int seq_len, const int* seq_len_at, int heads_per_kv) {
     if (seq_len_at) seq_len = *seq_len_at;
-    int head = blockIdx.x;
-    const float* head_weights = weights + head * stride;
-    const float* values = v_cache + static_cast<size_t>(head / heads_per_kv) * max_seq_len * head_dim;
+    const int head = blockIdx.y;
+    const int split = blockIdx.x;
+    const int warp = threadIdx.x / 32;
+    const int lane = threadIdx.x % 32;
+    const int chunk = (seq_len + kAttentionSplits - 1) / kAttentionSplits;
+    const int begin = split * chunk;
+    const int end = min(seq_len, begin + chunk);
 
+    const size_t kv_offset = static_cast<size_t>(head / heads_per_kv) * max_seq_len * head_dim;
+    const float* keys = k_cache + kv_offset;
+    const float* values = v_cache + kv_offset;
+    const float* query = q + head * head_dim;
+    const float scale = rsqrtf(static_cast<float>(head_dim));
+
+    float scaled_q[kDimsPerLane];
+    float acc[kDimsPerLane];
+    #pragma unroll
+    for (int i = 0; i < kDimsPerLane; ++i) {
+        const int d = lane + 32 * i;
+        scaled_q[i] = d < head_dim ? query[d] * scale : 0.0f;
+        acc[i] = 0.0f;
+    }
+
+    float running_max = negative_infinity();
+    float running_sum = 0.0f;
+    for (int j = begin + warp; j < end; j += kAttentionWarps) {
+        const float* key = keys + static_cast<size_t>(j) * head_dim;
+        const float* value = values + static_cast<size_t>(j) * head_dim;
+        float score = 0.0f;
+        #pragma unroll
+        for (int i = 0; i < kDimsPerLane; ++i) {
+            const int d = lane + 32 * i;
+            if (d < head_dim) score += scaled_q[i] * key[d];
+        }
+        // Butterfly reduction: every lane ends with the whole dot product.
+        #pragma unroll
+        for (int offset = 16; offset > 0; offset /= 2) score += __shfl_xor_sync(0xffffffff, score, offset);
+
+        const float new_max = fmaxf(running_max, score);
+        const float rescale = expf(running_max - new_max);  // 0 for the first key
+        const float weight = expf(score - new_max);
+        running_sum = running_sum * rescale + weight;
+        #pragma unroll
+        for (int i = 0; i < kDimsPerLane; ++i) {
+            const int d = lane + 32 * i;
+            acc[i] = acc[i] * rescale + (d < head_dim ? weight * value[d] : 0.0f);
+        }
+        running_max = new_max;
+    }
+
+    // Merge the block's warps. A warp that saw no keys has a maximum of -infinity
+    // and is skipped; a chunk with no keys at all writes a maximum of -infinity.
+    __shared__ float s_max[kAttentionWarps];
+    __shared__ float s_sum[kAttentionWarps];
+    __shared__ float s_acc[kAttentionWarps][kAttentionMaxHeadDim];
+    if (lane == 0) {
+        s_max[warp] = running_max;
+        s_sum[warp] = running_sum;
+    }
+    #pragma unroll
+    for (int i = 0; i < kDimsPerLane; ++i) {
+        const int d = lane + 32 * i;
+        if (d < head_dim) s_acc[warp][d] = acc[i];
+    }
+    __syncthreads();
+
+    float block_max = negative_infinity();
+    for (int w = 0; w < kAttentionWarps; ++w) block_max = fmaxf(block_max, s_max[w]);
+    float* out = partial + (static_cast<size_t>(head) * kAttentionSplits + split) * (head_dim + 2);
     for (int d = threadIdx.x; d < head_dim; d += blockDim.x) {
         float sum = 0.0f;
-        for (int j = 0; j < seq_len; ++j) {
-            sum += head_weights[j] * values[static_cast<size_t>(j) * head_dim + d];
+        for (int w = 0; w < kAttentionWarps; ++w) {
+            if (s_max[w] != negative_infinity()) sum += s_acc[w][d] * expf(s_max[w] - block_max);
         }
-        out[head * head_dim + d] = sum;
+        out[2 + d] = sum;
+    }
+    if (threadIdx.x == 0) {
+        float total = 0.0f;
+        for (int w = 0; w < kAttentionWarps; ++w) {
+            if (s_max[w] != negative_infinity()) total += s_sum[w] * expf(s_max[w] - block_max);
+        }
+        out[0] = block_max;
+        out[1] = total;
     }
 }
 
-static void attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim,
-                      int max_seq_len, int seq_len, const int* seq_len_at, int stride, cudaStream_t stream) {
+// One block per head: merges the head's chunks into its output.
+__global__ void attention_combine_kernel(float* out, const float* partial, int head_dim) {
+    const int head = blockIdx.x;
+    const float* chunks = partial + static_cast<size_t>(head) * kAttentionSplits * (head_dim + 2);
+    float overall_max = negative_infinity();
+    for (int c = 0; c < kAttentionSplits; ++c) overall_max = fmaxf(overall_max, chunks[c * (head_dim + 2)]);
+    float total = 0.0f;
+    for (int c = 0; c < kAttentionSplits; ++c) {
+        const float chunk_max = chunks[c * (head_dim + 2)];
+        if (chunk_max != negative_infinity()) total += chunks[c * (head_dim + 2) + 1] * expf(chunk_max - overall_max);
+    }
+    for (int d = threadIdx.x; d < head_dim; d += blockDim.x) {
+        float sum = 0.0f;
+        for (int c = 0; c < kAttentionSplits; ++c) {
+            const float chunk_max = chunks[c * (head_dim + 2)];
+            if (chunk_max != negative_infinity()) sum += chunks[c * (head_dim + 2) + 2 + d] * expf(chunk_max - overall_max);
+        }
+        out[head * head_dim + d] = sum / total;
+    }
+}
+
+static void attention(float* out, float* q, float* k_cache, float* v_cache, float* workspace, int num_heads, int num_kv_heads, int head_dim,
+                      int max_seq_len, int seq_len, const int* seq_len_at, cudaStream_t stream) {
+    if (head_dim > kAttentionMaxHeadDim) {
+        throw std::invalid_argument("Attention supports head_dim up to " + std::to_string(kAttentionMaxHeadDim) + ", not " + std::to_string(head_dim));
+    }
     const int heads_per_kv = num_heads / num_kv_heads;
-    attention_scores_kernel<<<num_heads, kElementThreads, 0, stream>>>(scores, q, k_cache, head_dim, max_seq_len, seq_len, seq_len_at, stride, heads_per_kv);
+    attention_split_kernel<<<dim3(kAttentionSplits, num_heads), kAttentionWarps * 32, 0, stream>>>(
+        workspace, q, k_cache, v_cache, head_dim, max_seq_len, seq_len, seq_len_at, heads_per_kv);
     CUDA_CHECK(cudaGetLastError());
-    softmax_kernel<<<num_heads, kReductionThreads, 0, stream>>>(scores, seq_len, seq_len_at, stride);
-    CUDA_CHECK(cudaGetLastError());
-    attention_mix_kernel<<<num_heads, kElementThreads, 0, stream>>>(out, scores, v_cache, head_dim, max_seq_len, seq_len, seq_len_at, stride, heads_per_kv);
+    attention_combine_kernel<<<num_heads, kAttentionMaxHeadDim, 0, stream>>>(out, workspace, head_dim);
     CUDA_CHECK(cudaGetLastError());
 }
 
-void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, int seq_len, cudaStream_t stream) {
-    attention(out, q, k_cache, v_cache, scores, num_heads, num_kv_heads, head_dim, max_seq_len, seq_len, nullptr, seq_len, stream);
+void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* workspace, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, int seq_len, cudaStream_t stream) {
+    attention(out, q, k_cache, v_cache, workspace, num_heads, num_kv_heads, head_dim, max_seq_len, seq_len, nullptr, stream);
 }
 
-void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, const int* seq_len, cudaStream_t stream) {
-    attention(out, q, k_cache, v_cache, scores, num_heads, num_kv_heads, head_dim, max_seq_len, 0, seq_len, max_seq_len, stream);
+void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* workspace, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, const int* seq_len, cudaStream_t stream) {
+    attention(out, q, k_cache, v_cache, workspace, num_heads, num_kv_heads, head_dim, max_seq_len, 0, seq_len, stream);
 }
 
 

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 512" width="900" height="512" role="img" aria-label="On tinyllama-15M, BareMetal generates 3,117 tokens per second and PyTorch 310. On Qwen2.5 0.5B, BareMetal generates 283 tokens per second and PyTorch 69. Both engines generate identical tokens. On the matrix multiply kernel, PyTorch reaches 38,862 GFLOP/s and BareMetal 4,817 at size 4,096." font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 512" width="900" height="512" role="img" aria-label="On tinyllama-15M, BareMetal generates 3,677 tokens per second and PyTorch 310. On Qwen2.5 0.5B, BareMetal generates 296 tokens per second and PyTorch 69. Both engines generate identical tokens. On the matrix multiply kernel, PyTorch reaches 38,862 GFLOP/s and BareMetal 4,817 at size 4,096." font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
 <rect x="0.5" y="0.5" width="899" height="511" rx="8" fill="#1a1a19" stroke="#383835"/>
-<text x="28.0" y="46.0" font-size="23" fill="#f0efec" text-anchor="start" font-weight="600">10.1× the token rate of PyTorch on tinyllama-15M, 4.1× on Qwen2.5 0.5B</text>
+<text x="28.0" y="46.0" font-size="23" fill="#f0efec" text-anchor="start" font-weight="600">11.9× the token rate of PyTorch on tinyllama-15M, 4.3× on Qwen2.5 0.5B</text>
 <text x="28.0" y="70.0" font-size="14" fill="#c3c2b7" text-anchor="start" font-weight="400">Greedy generation in 32-bit floats on one RTX 5080, median of 40 runs per engine and model</text>
 <rect x="28" y="94" width="16" height="4" rx="2" fill="#3987e5"/>
 <text x="50.0" y="100.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">BareMetal</text>
@@ -10,7 +10,7 @@
 <text x="28.0" y="158.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">Tokens per second, 100 tokens one at a time. Each model has its own scale.</text>
 <text x="28.0" y="186.0" font-size="14" fill="#f0efec" text-anchor="start" font-weight="600">tinyllama-15M</text>
 <text x="140.0" y="186.0" font-size="12" fill="#a3a198" text-anchor="start" font-weight="400">Llama, 15M parameters</text>
-<text x="438.0" y="186.0" font-size="13" fill="#f0efec" text-anchor="end" font-weight="600">10.1× PyTorch</text>
+<text x="438.0" y="186.0" font-size="13" fill="#f0efec" text-anchor="end" font-weight="600">11.9× PyTorch</text>
 <line x1="106.0" x2="106.0" y1="194" y2="252" stroke="#383835"/>
 <text x="106.0" y="266.0" font-size="11" fill="#a3a198" text-anchor="middle" font-weight="400">0</text>
 <line x1="165.0" x2="165.0" y1="194" y2="252" stroke="#2c2c2a"/>
@@ -22,16 +22,16 @@
 <line x1="342.0" x2="342.0" y1="194" y2="252" stroke="#2c2c2a"/>
 <text x="342.0" y="266.0" font-size="11" fill="#a3a198" text-anchor="middle" font-weight="400">4,000</text>
 <text x="28.0" y="215.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">BareMetal</text>
-<path fill="#3987e5" d="M106.0 200H285.9Q289.9 200 289.9 204V218Q289.9 222 285.9 222H106.0Z"/>
-<text x="295.9" y="216.0" font-size="14" fill="#f0efec" text-anchor="start" font-weight="600">3,117</text>
-<text x="335.9" y="216.0" font-size="11" fill="#c3c2b7" text-anchor="start" font-weight="400">0.32 ms</text>
+<path fill="#3987e5" d="M106.0 200H318.9Q322.9 200 322.9 204V218Q322.9 222 318.9 222H106.0Z"/>
+<text x="328.9" y="216.0" font-size="14" fill="#f0efec" text-anchor="start" font-weight="600">3,677</text>
+<text x="368.9" y="216.0" font-size="11" fill="#c3c2b7" text-anchor="start" font-weight="400">0.27 ms</text>
 <text x="28.0" y="241.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">PyTorch</text>
 <path fill="#d95926" d="M106.0 226H120.3Q124.3 226 124.3 230V244Q124.3 248 120.3 248H106.0Z"/>
 <text x="130.3" y="242.0" font-size="14" fill="#f0efec" text-anchor="start" font-weight="600">310</text>
 <text x="157.3" y="242.0" font-size="11" fill="#c3c2b7" text-anchor="start" font-weight="400">3.23 ms</text>
 <text x="28.0" y="290.0" font-size="14" fill="#f0efec" text-anchor="start" font-weight="600">Qwen2.5 0.5B</text>
 <text x="132.0" y="290.0" font-size="12" fill="#a3a198" text-anchor="start" font-weight="400">Qwen2, 494M parameters</text>
-<text x="438.0" y="290.0" font-size="13" fill="#f0efec" text-anchor="end" font-weight="600">4.1× PyTorch</text>
+<text x="438.0" y="290.0" font-size="13" fill="#f0efec" text-anchor="end" font-weight="600">4.3× PyTorch</text>
 <line x1="106.0" x2="106.0" y1="298" y2="356" stroke="#383835"/>
 <text x="106.0" y="370.0" font-size="11" fill="#a3a198" text-anchor="middle" font-weight="400">0</text>
 <line x1="165.0" x2="165.0" y1="298" y2="356" stroke="#2c2c2a"/>
@@ -43,16 +43,16 @@
 <line x1="342.0" x2="342.0" y1="298" y2="356" stroke="#2c2c2a"/>
 <text x="342.0" y="370.0" font-size="11" fill="#a3a198" text-anchor="middle" font-weight="400">400</text>
 <text x="28.0" y="319.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">BareMetal</text>
-<path fill="#3987e5" d="M106.0 304H268.9Q272.9 304 272.9 308V322Q272.9 326 268.9 326H106.0Z"/>
-<text x="278.9" y="320.0" font-size="14" fill="#f0efec" text-anchor="start" font-weight="600">283</text>
-<text x="305.9" y="320.0" font-size="11" fill="#c3c2b7" text-anchor="start" font-weight="400">3.54 ms</text>
+<path fill="#3987e5" d="M106.0 304H276.9Q280.9 304 280.9 308V322Q280.9 326 276.9 326H106.0Z"/>
+<text x="286.9" y="320.0" font-size="14" fill="#f0efec" text-anchor="start" font-weight="600">296</text>
+<text x="313.9" y="320.0" font-size="11" fill="#c3c2b7" text-anchor="start" font-weight="400">3.37 ms</text>
 <text x="28.0" y="345.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">PyTorch</text>
 <path fill="#d95926" d="M106.0 330H142.9Q146.9 330 146.9 334V348Q146.9 352 142.9 352H106.0Z"/>
 <text x="152.9" y="346.0" font-size="14" fill="#f0efec" text-anchor="start" font-weight="600">69</text>
 <text x="170.9" y="346.0" font-size="11" fill="#c3c2b7" text-anchor="start" font-weight="400">14.44 ms</text>
 <text x="28.0" y="412.0" font-size="22" fill="#f0efec" text-anchor="start" font-weight="600">100 of 100</text>
 <text x="28.0" y="430.0" font-size="12" fill="#c3c2b7" text-anchor="start" font-weight="400">tokens identical, on both models</text>
-<text x="238.0" y="412.0" font-size="22" fill="#f0efec" text-anchor="start" font-weight="600">0.000035</text>
+<text x="238.0" y="412.0" font-size="22" fill="#f0efec" text-anchor="start" font-weight="600">0.000027</text>
 <text x="238.0" y="430.0" font-size="12" fill="#c3c2b7" text-anchor="start" font-weight="400">largest logit difference</text>
 <text x="476.0" y="138.0" font-size="16" fill="#f0efec" text-anchor="start" font-weight="600">Matrix multiply kernel</text>
 <text x="476.0" y="158.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">GFLOP/s, log scale. PyTorch's cuBLAS is 8.1× faster at 4,096</text>

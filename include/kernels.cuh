@@ -49,11 +49,13 @@ void launch_kv_store(float* cache, float* src, const int* seq_pos, int num_heads
 // cached positions. out and q are [num_heads x head_dim]; the caches hold
 // num_kv_heads heads, and num_heads must be a multiple of num_kv_heads (grouped-query
 // attention: query head h reads cache head h / (num_heads / num_kv_heads)).
-// scores is scratch space of at least [num_heads x seq_len]. out must not alias q or the caches.
-void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, int seq_len, cudaStream_t stream = 0);
-// The same, reading seq_len from device memory when the kernels run. Since the
-// length is not known at launch, scores must hold [num_heads x max_seq_len].
-void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* scores, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, const int* seq_len, cudaStream_t stream);
+// head_dim may be at most 128. workspace is scratch space of at least
+// attention_workspace_floats(num_heads, head_dim) floats. out must not alias q,
+// the caches or workspace. Throws std::invalid_argument for a larger head_dim.
+size_t attention_workspace_floats(int num_heads, int head_dim);
+void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* workspace, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, int seq_len, cudaStream_t stream = 0);
+// The same, reading seq_len from device memory when the kernels run.
+void launch_attention(float* out, float* q, float* k_cache, float* v_cache, float* workspace, int num_heads, int num_kv_heads, int head_dim, int max_seq_len, const int* seq_len, cudaStream_t stream);
 
 // 9. Copies row *token of an embedding table [vocab x dim] into out [dim]. The
 // token id is read from device memory when the kernel runs.

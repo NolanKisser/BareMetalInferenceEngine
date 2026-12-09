@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 610" width="900" height="610" role="img" aria-label="Animation of one token passing through 12 engine stages. Before, 1 stage did real work and logits were all zeros. After, 11 do, logits match Hugging Face, and 40 of 40 kernel checks pass. The tokenizer is still a placeholder." font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 610" width="900" height="610" role="img" aria-label="Animation of one token passing through 12 engine stages. Before, 1 stage did real work and logits were all zeros. After, 11 do, logits match Hugging Face, and 43 of 43 kernel checks pass. The tokenizer is still a placeholder." font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
 <style>@keyframes a0{0%,3.47%{opacity:0}4.27%,8.00%{opacity:1}8.80%,100%{opacity:0}}.a0{animation:a0 15.0s linear infinite}
 @keyframes a1{0%,6.89%{opacity:0}6.90%,96.00%{opacity:1}100%{opacity:0}}.a1{animation:a1 15.0s linear infinite}
 @keyframes a2{0%,7.60%{opacity:0}8.40%,12.13%{opacity:1}12.93%,100%{opacity:0}}.a2{animation:a2 15.0s linear infinite}
@@ -167,7 +167,7 @@
 <g class="a23"><text x="516.0" y="520.0" font-size="34" fill="#f0efec" text-anchor="end" font-weight="600">11</text></g>
 <text x="526.0" y="507.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">of 12 stages</text>
 <text x="526.0" y="523.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">do real work</text>
-<g class="a26"><text x="668.0" y="507.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">Kernel checks: 40 of 40 pass</text><text x="668.0" y="523.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">Logits: Match Hugging Face</text></g>
+<g class="a26"><text x="668.0" y="507.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">Kernel checks: 43 of 43 pass</text><text x="668.0" y="523.0" font-size="13" fill="#c3c2b7" text-anchor="start" font-weight="400">Logits: Match Hugging Face</text></g>
 <line x1="28" x2="872" y1="550" y2="550" stroke="#2c2c2a"/>
 <text x="28.0" y="572.0" font-size="12" fill="#a3a198" text-anchor="start" font-weight="400">The old benchmark reported 2,734 tokens/s, but its kernels were empty and it computed nothing from a model,</text>
 <text x="28.0" y="588.0" font-size="12" fill="#a3a198" text-anchor="start" font-weight="400">so it can't be compared with today's rate. The tokenizer is still a placeholder: BPE isn't implemented, and benchmarks use token IDs.</text>
