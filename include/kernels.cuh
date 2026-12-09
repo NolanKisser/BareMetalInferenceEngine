@@ -17,7 +17,12 @@ void launch_rope(float* q, float* k, int seq_pos, int head_dim, int num_heads, i
 // 3. Matrix Multiplication (GEMM) - block tiled
 // C = A * B. A is [M x K], B is [K x N], C is [M x N]
 // C must not alias A or B: tiles of A are re-read after other blocks write C.
+// When M is 1 this runs launch_gemv instead.
 void launch_gemm(float* C, float* A, float* B, int M, int N, int K, cudaStream_t stream = 0);
+
+// 3b. Matrix-vector product for one token: y = x * W. x is [K], W is [K x N], y is [N].
+// y must not alias x or W.
+void launch_gemv(float* y, const float* x, const float* W, int N, int K, cudaStream_t stream = 0);
 
 // 4. Softmax, in place
 void launch_softmax(float* x, int size, cudaStream_t stream = 0);
