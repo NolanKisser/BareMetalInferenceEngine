@@ -17,10 +17,10 @@ This project was designed as an educational, bare-metal approach to serving Larg
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/benchmarks-dark.svg">
-  <img alt="On tinyllama-15M, BareMetal generates 899 tokens per second and PyTorch 316, with identical tokens. On the matrix multiply kernel, PyTorch reaches 39,212 GFLOP/s and BareMetal 4,853 at size 4,096." src="docs/benchmarks-light.svg">
+  <img alt="On tinyllama-15M, BareMetal generates 899 tokens per second and PyTorch 316. On Qwen2.5 0.5B, BareMetal generates 82 tokens per second and PyTorch 68. Both engines generate identical tokens. On the matrix multiply kernel, PyTorch reaches 39,212 GFLOP/s and BareMetal 4,853 at size 4,096." src="docs/benchmarks-light.svg">
 </picture>
 
-On `tinyllama-15M`, BareMetal generates tokens 2.8 times as fast as PyTorch with Hugging Face `transformers`, and both continue "One day, a small dragon" with the same 100 tokens. PyTorch's multiply kernel is 8 times as fast at size 4096, so the lead probably comes from lower overhead per token, though this hasn't been profiled. Only this small model has been compared with PyTorch, and larger models spend more of each token in matrix multiplies, so the lead may shrink or reverse. On the larger Qwen2.5 0.5B, BareMetal generates 86 tokens per second (11.6 ms per token); PyTorch has not been measured on it.
+On `tinyllama-15M`, BareMetal generates tokens 2.8 times as fast as PyTorch with Hugging Face `transformers`, and both continue "One day, a small dragon" with the same 100 tokens. PyTorch's multiply kernel is 8 times as fast at size 4096, so the lead probably comes from lower overhead per token, though this hasn't been profiled. On the 33 times larger Qwen2.5 0.5B the lead shrinks to 1.2 times: BareMetal generates 82 tokens per second and PyTorch 68, again with the same 100 tokens. Larger models spend more of each token in matrix multiplies, where PyTorch is faster, so the lead may reverse on larger models still.
 
 See [Testing and Benchmarking](#testing-and-benchmarking) to reproduce these numbers.
 
@@ -210,13 +210,29 @@ Results on an RTX 5080 with `tinyllama-15M`, pooled from two runs:
 
 Both engines generated the same 100 tokens.
 
-To redraw the chart in [Performance](#performance), save the output of `logits_test` as `benchmarks/results/logits_test.txt`, make sure every result file has both `_run1` and `_run2` versions, and run:
+`pytorch_tokens.py` also accepts an export directory, with `model_index.txt`, in place of a Hugging Face one. It then builds a Llama or Qwen2 model from the export's settings and loads exactly the weights the engine reads. This is how to compare Qwen2.5 0.5B, which comes from Ollama in fp16 and has no Hugging Face directory here. The prompt is "The capital of France is":
+
+```bash
+./build/Release/benchmark.exe models/qwen2.5-0.5b/export benchmarks/results/qwen_tokens_baremetal_run1.json --prompt-ids 785 6722 315 9625 374
+~/venvs/torch-cu128/Scripts/python.exe benchmarks/pytorch_tokens.py models/qwen2.5-0.5b/export benchmarks/results/qwen_tokens_pytorch_run1.json --prompt-ids 785 6722 315 9625 374
+```
+
+Results on an RTX 5080 with Qwen2.5 0.5B, in 32-bit floats, pooled from two runs:
+
+| Engine | Tokens per second | Time per token |
+| --- | --- | --- |
+| BareMetal | 82 | 12.1 ms |
+| PyTorch 2.11.0 with `transformers` 5.22.1 and SDPA attention | 68 | 14.8 ms |
+
+Both engines generated the same 100 tokens. Both are far from the GPU's limit: each token reads about 2 GB of weights (all but the embedding table, of which it needs one row), which the RTX 5080's 960 GB/s could do in about 2.1 ms.
+
+To redraw the chart in [Performance](#performance), save the output of `logits_test` for each model, as `benchmarks/results/logits_test.txt` for TinyLlama and `benchmarks/results/qwen_logits_test.txt` for Qwen. Make sure every result file has both `_run1` and `_run2` versions, and run:
 
 ```bash
 python scripts/plot_benchmarks.py
 ```
 
-The script stops if the engines generated different tokens or the results came from different GPUs.
+The script stops if the engines generated different tokens for either model or the results came from different GPUs.
 
 To redraw the animations, also save the output of `kernel_tests` as `benchmarks/results/kernel_tests.txt`, and run:
 
