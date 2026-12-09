@@ -1,0 +1,52 @@
+{
+  "tokens": 8000,
+  "repetitions": 1,
+  "passes": 8014,
+  "gpu_ms_per_token": {
+    "matrix_multiply": 2.708505284502121,
+    "attention": 10.862844786373845,
+    "other_kernels": 0.23823930846019467
+  },
+  "kernels": {
+    "add_kernel": {
+      "launches": 961680,
+      "total_ns": 647354262
+    },
+    "attention_mix_kernel": {
+      "launches": 192336,
+      "total_ns": 67659535028
+    },
+    "attention_scores_kernel": {
+      "launches": 192336,
+      "total_ns": 18900920608
+    },
+    "embedding_kernel": {
+      "launches": 8014,
+      "total_ns": 8861948
+    },
+    "gemv_kernel": {
+      "launches": 1354363,
+      "total_ns": 21705961350
+    },
+    "kv_store_kernel": {
+      "launches": 384672,
+      "total_ns": 208371475
+    },
+    "rms_norm_kernel": {
+      "launches": 392683,
+      "total_ns": 534793897
+    },
+    "rope_kernel": {
+      "launches": 384672,
+      "total_ns": 373434360
+    },
+    "softmax_kernel": {
+      "launches": 192336,
+      "total_ns": 494382482
+    },
+    "swiglu_kernel": {
+      "launches": 192336,
+      "total_ns": 136433876
+    }
+  }
+}
