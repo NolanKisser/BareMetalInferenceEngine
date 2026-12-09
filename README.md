@@ -23,11 +23,27 @@ This project was designed as an educational, bare-metal approach to serving Larg
 
 On `tinyllama-15M`, BareMetal generates tokens 12 times as fast as PyTorch with Hugging Face `transformers`, and both continue "One day, a small dragon" with the same 100 tokens. On the 33 times larger Qwen2.5 0.5B the lead is 4.3 times: BareMetal generates 296 tokens per second and PyTorch 69, again with the same 100 tokens. The lead holds for long generations: at 8,000 tokens it is still 3.6 times (see [Longer Generations](#longer-generations)).
 
+### How It Got Faster
+
 Three changes, each found by profiling with Nsight Systems, account for most of this:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/progress-dark.svg">
+  <img alt="Tokens per second after each change. tinyllama-15M: 899, 992, 3,117, 3,677; PyTorch 310. Qwen2.5 0.5B: 82, 173, 283, 296; PyTorch 69. The changes, in order: a matrix-vector kernel, CUDA graphs and split attention." src="docs/progress-light.svg">
+</picture>
 
 - **A matrix-vector kernel.** Generating one token multiplies a single vector by each weight matrix. The general tiled multiply left 15 of every 16 rows of threads idle, and took 95% of the GPU time on Qwen. A dedicated matrix-vector kernel reads the weights at close to the GPU's memory bandwidth.
 - **CUDA graphs.** A token's pass through the layers is about 550 small kernels, and launching each one from the CPU took longer than running it. The engine now captures the pass once as a CUDA graph and replays it for every token. The token, its position and the attention length are read from GPU memory, so one capture serves every position.
 - **Split attention.** Attention used one block per head, 14 blocks on an 84-processor GPU, and each thread looped over every cached position. It cost more with every token, until by 8,000 tokens BareMetal was no faster than PyTorch. Attention now splits each head's positions into 32 chunks, as in flash-decoding: each block makes one pass over its chunk with an online softmax, and a second kernel merges the chunks.
+
+Profiling shows where each change took time out of a token. The matrix-vector kernel cut matrix multiplies from 10.0 to 2.6 ms, which left the CPU's launch overhead as the largest cost; CUDA graphs removed most of it. At 8,000 tokens, the old attention took 10.9 ms of each 14.1 ms token, and split attention brought it to 0.65 ms.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/time-per-token-dark.svg">
+  <img alt="Time per Qwen2.5 0.5B token, by kind of work. Tiled matrix multiply, 100 tokens: 12.13 ms, of which matrix multiplies 10.01, attention 0.26, other kernels 0.25, and CPU, copies and gaps 1.61. + Matrix-vector kernel, 100 tokens: 5.80 ms, of which matrix multiplies 2.63, attention 0.26, other kernels 0.25, and CPU, copies and gaps 2.66. + CUDA graphs, 100 tokens: 3.54 ms, of which matrix multiplies 2.60, attention 0.26, other kernels 0.23, and CPU, copies and gaps 0.44. + Split attention, 100 tokens: 3.37 ms, of which matrix multiplies 2.66, attention 0.10, other kernels 0.23, and CPU, copies and gaps 0.38. + CUDA graphs, 8,000 tokens: 14.10 ms, of which matrix multiplies 2.71, attention 10.86, other kernels 0.24, and CPU, copies and gaps 0.29. + Split attention, 8,000 tokens: 3.95 ms, of which matrix multiplies 2.66, attention 0.65, other kernels 0.24, and CPU, copies and gaps 0.40." src="docs/time-per-token-light.svg">
+</picture>
+
+The same numbers as a table:
 
 | Engine version | tinyllama-15M | Qwen2.5 0.5B |
 | --- | --- | --- |
@@ -38,9 +54,20 @@ Three changes, each found by profiling with Nsight Systems, account for most of 
 
 PyTorch's general matrix multiply is still 8 times as fast at size 4096, but that size matters only for many tokens at once, which the engine does not batch yet.
 
+### Longer Generations
+
+Each new token attends to every earlier one, so attention costs more as a generation grows. Before split attention, BareMetal's lead over PyTorch shrank from 4.2 times at 100 tokens to nothing at 8,000. It now holds at 3.6 times. PyTorch's rate barely changes with length, because its time goes to overhead per token rather than to attention.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/long-generation-dark.svg">
+  <img alt="Qwen2.5 0.5B tokens per second by number of tokens generated. BareMetal: 296 at 100, 293 at 500, 289 at 1,000, 284 at 2,000, 273 at 4,000, 253 at 8,000. BareMetal before split attention: 284 at 100, 244 at 500, 211 at 1,000, 172 at 2,000, 114 at 4,000, 71 at 8,000. PyTorch: 67 at 100, 67 at 500, 69 at 1,000, 69 at 2,000, 71 at 4,000, 70 at 8,000." src="docs/long-generation-light.svg">
+</picture>
+
+[Benchmark Longer Generations](#benchmark-longer-generations) has the commands and every measurement.
+
 See [Testing and Benchmarking](#testing-and-benchmarking) to reproduce these numbers.
 
-### How It Improved
+### How It Started Working
 
 The engine used to return all zeros, because only one stage did real work. It now runs a real forward pass.
 
@@ -210,7 +237,7 @@ Results on an RTX 5080 with PyTorch 2.11.0, pooled from two runs in `benchmarks/
 These numbers cover matrix multiplies only, so neither one is a token rate. The 32-layer row runs the matrix-vector kernel, as decoding does; before it, BareMetal reached 159 passes per second.
 
 ### 3. Benchmark Token Generation Against PyTorch
-`benchmark` and `benchmarks/pytorch_tokens.py` generate 100 tokens greedily (see [Longer Generations](#longer-generations) for more) from the same prompt, one at a time with a KV cache, and copy the logits to the host for every token. The prompt, "One day, a small dragon" as token IDs, is fed in before the clock starts; without `--prompt-ids` both start from the start token alone. Each one times 20 repetitions and writes the results as JSON, including the prompt and the tokens it generated.
+`benchmark` and `benchmarks/pytorch_tokens.py` generate 100 tokens greedily (see [Benchmark Longer Generations](#benchmark-longer-generations) for more) from the same prompt, one at a time with a KV cache, and copy the logits to the host for every token. The prompt, "One day, a small dragon" as token IDs, is fed in before the clock starts; without `--prompt-ids` both start from the start token alone. Each one times 20 repetitions and writes the results as JSON, including the prompt and the tokens it generated.
 
 ```bash
 ./build/Release/benchmark.exe models/tinyllama-15M/export benchmarks/results/tokens_baremetal_run1.json --prompt-ids 1 3118 2462 29892 263 2319 8338 265
@@ -242,7 +269,7 @@ Results on an RTX 5080 with Qwen2.5 0.5B, in 32-bit floats, pooled from two runs
 
 Both engines generated the same 100 tokens. Each token reads about 2 GB of weights (all but the embedding table, of which it needs one row), which the RTX 5080's 960 GB/s could do in about 2.1 ms. An Nsight Systems profile of BareMetal shows the GPU busy for 3.1 ms of each 3.4 ms token, and 89% of that is the matrix-vector kernel.
 
-#### Longer Generations
+#### Benchmark Longer Generations
 
 Both scripts take `--tokens N`, 100 by default, and `--repetitions N`, 20 by default. Each new token attends to every earlier one, so attention costs more as the sequence grows. With Qwen2.5 0.5B, which allows 32,768 positions:
 
@@ -275,6 +302,26 @@ To redraw the animations, also save the output of `kernel_tests` as `benchmarks/
 ```bash
 python scripts/animate_benchmarks.py
 ```
+
+To redraw the charts of how the engine got faster, run:
+
+```bash
+python scripts/plot_progress.py
+```
+
+It reads three folders in `benchmarks/results/`:
+
+- `versions/` holds each version's token benchmark, taken from the commit that added the change.
+- `length/` holds the length sweep, including BareMetal before split attention.
+- `profiles/` holds GPU time per token by kind of work. To add a profile, record one with Nsight Systems and summarize it:
+
+```bash
+nsys profile -t cuda --cuda-graph-trace=node -o qwen ./build/Release/benchmark.exe models/qwen2.5-0.5b/export --tokens 100 --repetitions 20 --prompt-ids 785 6722 315 9625 374
+nsys export --type sqlite -o qwen.sqlite qwen.nsys-rep
+python scripts/summarize_profile.py qwen.sqlite benchmarks/results/profiles/qwen_4-split-attention_100.json --tokens 100 --repetitions 20
+```
+
+The chart's time per token comes from the benchmark results, not the profiles: profiling adds overhead of its own. Whatever the GPU's kernels don't account for is shown as CPU work, copies and launch gaps.
 
 ### 4. Run the API Server
 
