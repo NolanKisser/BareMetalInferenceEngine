@@ -1,7 +1,7 @@
 """Converts a Qwen2 GGUF model, such as one pulled with Ollama, to the format ModelLoader reads.
 
 Usage:
-    python export_gguf.py <ollama_model_or_gguf_path> <output_dir>
+    python export_gguf.py <ollama_model_or_gguf_path> <output_dir> [--dtype f32|f16]
 
 Example:
     ollama pull qwen2.5:0.5b-instruct-fp16
@@ -10,16 +10,24 @@ Example:
 The first argument is either a path to a .gguf file or an Ollama model name, whose
 GGUF blob is found with `ollama show --modelfile`.
 
-Writes the same model_index.txt and model.bin as export_llama.py: every tensor as
-32-bit float, under its Hugging Face name, with linear projections transposed to
-[in, out]. Qwen2 adds num_kv_heads to the settings and q/k/v_proj.bias tensors.
-Weights may be F32, F16, BF16, Q8_0 or Q4_0; any other type is an error.
+Writes the same model_index.txt and model.bin as export_llama.py: every tensor
+under its Hugging Face name, with linear projections transposed to [in, out].
+Qwen2 adds num_kv_heads to the settings and q/k/v_proj.bias tensors. Weights may
+be F32, F16, BF16, Q8_0 or Q4_0; any other type is an error.
+
+With --dtype f16, matrices are stored as 16-bit floats, which halves the bytes the
+engine reads per token. Norm weights and biases stay 32-bit. The default is f32.
+model_index.txt is version 2, which names each tensor's type. An F16 model, such
+as qwen2.5:0.5b-instruct-fp16, keeps exactly its own values in f16; other types
+are rounded to the nearest 16-bit value.
 
 The C++ tokenizer handles SentencePiece-style BPE only, and Qwen uses byte-level BPE,
 so no tokenizer.txt is written: give the engine token IDs with --ids. The byte-level
 vocabulary and merges are written to vocab.txt and merges.txt for
 scripts/reference_qwen.py, which can print the IDs for a prompt.
 """
+import json
+import os
 import pathlib
 import re
 import subprocess
@@ -50,15 +58,47 @@ LAYER_TENSORS = {
 SUPPORTED_TYPES = ("F32", "F16", "BF16", "Q8_0", "Q4_0")
 
 
+def ollama_manifest_gguf(model):
+    """Finds an Ollama model's GGUF blob from its manifest on disk, or returns None.
+
+    Ollama stores manifests at <models>/manifests/<registry>/<namespace>/<name>/<tag>,
+    where <models> is $OLLAMA_MODELS or ~/.ollama/models. The layer with media type
+    application/vnd.ollama.image.model names the GGUF blob by its digest.
+    """
+    root = pathlib.Path(os.environ.get("OLLAMA_MODELS") or pathlib.Path.home() / ".ollama" / "models")
+    name, _, tag = model.partition(":")
+    parts = name.split("/")
+    if len(parts) == 1:
+        parts = ["registry.ollama.ai", "library", *parts]
+    elif len(parts) == 2:
+        parts = ["registry.ollama.ai", *parts]
+    manifest = root / "manifests" / pathlib.Path(*parts) / (tag or "latest")
+    if not manifest.is_file():
+        return None
+    for layer in json.loads(manifest.read_text(encoding="utf-8")).get("layers", []):
+        if layer.get("mediaType") == "application/vnd.ollama.image.model":
+            blob = root / "blobs" / layer["digest"].replace(":", "-")
+            return str(blob) if blob.is_file() else None
+    return None
+
+
 def resolve_gguf(model):
     """Returns the GGUF path for a file path or an Ollama model name."""
     if pathlib.Path(model).is_file():
         return model
+    found = ollama_manifest_gguf(model)
+    if found:
+        return found
+    # Fall back to asking Ollama. If its server is not running, `ollama show` starts
+    # it in the background, and the server can inherit and hold the output pipes
+    # open, so never wait without a limit.
     try:
-        result = subprocess.run(["ollama", "show", model, "--modelfile"],
-                                capture_output=True, text=True, encoding="utf-8", check=True)
+        result = subprocess.run(["ollama", "show", model, "--modelfile"], stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, encoding="utf-8", check=True, timeout=60)
     except FileNotFoundError:
         sys.exit(f"{model} is not a file, and ollama is not on PATH")
+    except subprocess.TimeoutExpired:
+        sys.exit(f"`ollama show {model}` did not finish within 60 seconds. Start Ollama, or pass the GGUF file's path instead.")
     except subprocess.CalledProcessError as error:
         sys.exit(f"ollama show {model} failed. Run `ollama pull {model}` first.\n{error.stderr}")
     for line in result.stdout.splitlines():
@@ -119,10 +159,18 @@ def escape(text):
 
 
 def main():
-    if len(sys.argv) != 3:
+    args = sys.argv[1:]
+    dtype = "f32"
+    if "--dtype" in args:
+        at = args.index("--dtype")
+        if at + 1 >= len(args) or args[at + 1] not in ("f32", "f16"):
+            sys.exit("--dtype must be f32 or f16")
+        dtype = args[at + 1]
+        del args[at:at + 2]
+    if len(args) != 2:
         sys.exit(__doc__)
-    gguf_path = resolve_gguf(sys.argv[1])
-    output_dir = pathlib.Path(sys.argv[2])
+    gguf_path = resolve_gguf(args[0])
+    output_dir = pathlib.Path(args[1])
     print(f"Reading {gguf_path}")
     reader = GGUFReader(gguf_path)
 
@@ -168,7 +216,7 @@ def main():
         sys.exit("Unsupported tensors: " + ", ".join(unknown))
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    lines = ["baremetal-llama 1"] + [f"{key} {value}" for key, value in settings.items()]
+    lines = ["baremetal-llama 2"] + [f"{key} {value}" for key, value in settings.items()]
     lines.append(f"tensors {len(plan)}")
     offset = 0
     with open(output_dir / "model.bin", "wb") as binary:
@@ -180,10 +228,12 @@ def main():
                 sys.exit(f"{source} has {data.ndim} dimensions")
             if transpose:
                 data = data.T
-            data = np.ascontiguousarray(data, dtype="<f4")
+            # Matrices take the requested type; one-row tensors (norms, biases) stay 32-bit.
+            kind = dtype if data.shape[0] > 1 else "f32"
+            data = np.ascontiguousarray(data, dtype="<f2" if kind == "f16" else "<f4")
             binary.write(data.tobytes())
-            lines.append(f"{name} {offset} {data.size * 4} {data.shape[0]} {data.shape[1]}")
-            offset += data.size * 4
+            lines.append(f"{name} {kind} {offset} {data.nbytes} {data.shape[0]} {data.shape[1]}")
+            offset += data.nbytes
     (output_dir / "model_index.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Wrote {len(plan)} tensors, {offset / 1e6:.1f} MB, to {output_dir}")
     for key, value in settings.items():

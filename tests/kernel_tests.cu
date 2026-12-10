@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 #include <random>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -78,6 +79,46 @@ void test_gemv(int n, int k) {
     launch_gemv(dy.get(), dx.get(), dw.get(), n, k);
     report("gemv " + std::to_string(k) + " * " + std::to_string(k) + "x" + std::to_string(n),
            download(dy, n), reference_gemm(x, w, 1, n, k));
+}
+
+// 16-bit weights: compared with the CPU reference, and with the 32-bit kernel given
+// the same (rounded) weight values, which it must match exactly.
+void test_gemv_f16(int n, int k) {
+    const auto x = random_floats(k);
+    const auto w = random_floats(static_cast<size_t>(k) * n);
+    std::vector<__half> w16(w.size());
+    std::vector<float> rounded(w.size());
+    for (size_t i = 0; i < w.size(); ++i) {
+        w16[i] = __float2half(w[i]);
+        rounded[i] = __half2float(w16[i]);
+    }
+    DeviceBuffer<float> dx(k), dw(rounded.size()), dy(n), dy16(n);
+    DeviceBuffer<__half> dw16(w16.size());
+    upload(dx, x);
+    upload(dw, rounded);
+    CUDA_CHECK(cudaMemcpy(dw16.get(), w16.data(), w16.size() * sizeof(__half), cudaMemcpyHostToDevice));
+    launch_gemv(dy.get(), dx.get(), dw.get(), n, k);
+    launch_gemv(dy16.get(), dx.get(), dw16.get(), n, k);
+    const std::string shape = std::to_string(k) + " * " + std::to_string(k) + "x" + std::to_string(n);
+    const auto got = download(dy16, n);
+    report("gemv f16 " + shape, got, reference_gemm(x, rounded, 1, n, k));
+    const bool identical = got == download(dy, n);
+    if (!identical) ++failures;
+    std::printf("%s  %-52s %s\n", identical ? "PASS" : "FAIL", ("gemv f16 matches f32 exactly, " + shape).c_str(),
+                identical ? "bit-identical" : "differs");
+}
+
+void test_gemv_f16_odd_columns() {
+    DeviceBuffer<float> x(4), y(3);
+    DeviceBuffer<__half> w(12);
+    bool threw = false;
+    try {
+        launch_gemv(y.get(), x.get(), w.get(), 3, 4);
+    } catch (const std::invalid_argument&) {
+        threw = true;
+    }
+    if (!threw) ++failures;
+    std::printf("%s  %-52s\n", threw ? "PASS" : "FAIL", "gemv f16 rejects an odd number of columns");
 }
 
 void test_rms_norm(int size) {
@@ -287,6 +328,13 @@ int main() {
     test_gemv(896, 896);       // Qwen2.5-0.5B's attention projections
     test_gemv(4864, 896);      // Qwen2.5-0.5B's feed-forward, up
     test_gemv(896, 4864);      // Qwen2.5-0.5B's feed-forward, down
+    test_gemv_f16(2, 1);
+    test_gemv_f16(66, 7);      // a partial block of columns
+    test_gemv_f16(128, 896);   // Qwen2.5-0.5B's key and value projections
+    test_gemv_f16(4864, 896);  // Qwen2.5-0.5B's feed-forward, up
+    test_gemv_f16(896, 4864);  // Qwen2.5-0.5B's feed-forward, down
+    test_gemv_f16(32000, 288); // tinyllama-15M's output layer
+    test_gemv_f16_odd_columns();
     test_rms_norm(64);
     test_rms_norm(256);
     test_rms_norm(300);

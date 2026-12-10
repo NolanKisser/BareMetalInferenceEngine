@@ -59,8 +59,11 @@ int argmax(const float* values, int count) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 2) {
-        std::fprintf(stderr, "Usage: logits_test <model_dir>\n");
+    // --same-as names a second export of the same model that must give exactly the
+    // same logits, such as a 32-bit export of a model whose weights are 16-bit anyway.
+    const bool compare = argc == 4 && std::string(argv[2]) == "--same-as";
+    if (argc != 2 && !compare) {
+        std::fprintf(stderr, "Usage: logits_test <model_dir> [--same-as <other_model_dir>]\n");
         return 2;
     }
     const std::string model_dir = argv[1];
@@ -126,6 +129,24 @@ int main(int argc, char** argv) {
         passed = differing == 0;
         if (!passed) ++failures;
         std::printf("%s  without CUDA graphs: %d of %zu positions differ from the graph's logits\n", passed ? "PASS" : "FAIL", differing, count);
+
+        if (compare) {
+            const std::string other_dir = argv[3];
+            ModelLoader other_loader;
+            if (!other_loader.load(other_dir)) return 2;
+            const ModelConfig& other_config = other_loader.get_config();
+            auto other_allocator = std::make_shared<MemoryAllocator>();
+            other_allocator->allocate_and_copy_weights(other_loader.get_tensors());
+            auto other_cache = std::make_shared<KVCache>(1, other_config.max_seq_len, other_config.num_layers, other_config.num_kv_heads, other_config.head_dim());
+            ExecutionEngine other(other_allocator, other_cache, other_config);
+            int differ = 0;
+            for (size_t i = 0; i < count; ++i) {
+                if (other.forward({reference.tokens[i]}) != graph_logits[i]) ++differ;
+            }
+            passed = differ == 0;
+            if (!passed) ++failures;
+            std::printf("%s  same logits as %s: %d of %zu positions differ\n", passed ? "PASS" : "FAIL", other_dir.c_str(), differ, count);
+        }
 
         std::printf("\n%d check(s) failed\n", failures);
         return failures == 0 ? 0 : 1;

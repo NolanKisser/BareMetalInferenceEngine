@@ -30,8 +30,8 @@ bool ModelLoader::load(const std::string& model_dir) {
 
     std::string format;
     int version = 0;
-    if (!(index >> format >> version) || format != "baremetal-llama" || version != 1) {
-        return fail(index_path + " is not a version 1 export");
+    if (!(index >> format >> version) || format != "baremetal-llama" || (version != 1 && version != 2)) {
+        return fail(index_path + " is not a version 1 or 2 export");
     }
 
     ModelConfig parsed;
@@ -64,12 +64,16 @@ bool ModelLoader::load(const std::string& model_dir) {
     std::vector<std::shared_ptr<Tensor>> loaded;
     std::set<std::string> names;
     for (long long i = 0; i < tensor_count; ++i) {
-        std::string name;
+        std::string name, type = "f32";
         long long offset = -1, bytes = -1;
         int rows = 0, cols = 0;
-        if (!(index >> name >> offset >> bytes >> rows >> cols)) return fail(index_path + " ends before listing every tensor");
+        if (!(index >> name) || (version >= 2 && !(index >> type)) || !(index >> offset >> bytes >> rows >> cols)) {
+            return fail(index_path + " ends before listing every tensor");
+        }
+        if (type != "f32" && type != "f16") return fail("tensor " + name + " has unknown type " + type);
+        const DType dtype = type == "f16" ? DType::F16 : DType::F32;
         if (!names.insert(name).second) return fail("tensor " + name + " is listed twice");
-        if (rows <= 0 || cols <= 0 || offset < 0 || bytes != static_cast<long long>(rows) * cols * static_cast<long long>(sizeof(float))) {
+        if (rows <= 0 || cols <= 0 || offset < 0 || bytes != static_cast<long long>(rows) * cols * static_cast<long long>(dtype_bytes(dtype))) {
             return fail("tensor " + name + " has an inconsistent shape or size");
         }
         if (static_cast<unsigned long long>(offset) + static_cast<unsigned long long>(bytes) > file_size) {
@@ -79,6 +83,7 @@ bool ModelLoader::load(const std::string& model_dir) {
         auto tensor = std::make_shared<Tensor>();
         tensor->name = name;
         tensor->shape = {rows, cols};
+        tensor->dtype = dtype;
         tensor->size_bytes = static_cast<size_t>(bytes);
         tensor->data = malloc(tensor->size_bytes);
         if (!tensor->data) return fail("out of host memory reading " + name);
