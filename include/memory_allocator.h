@@ -22,9 +22,13 @@ public:
     // Size in bytes of a device tensor, or 0 if there is none with that name
     size_t get_tensor_bytes(const std::string& name) const;
 
+    // Element type of a device tensor. Throws std::out_of_range if there is none with that name.
+    DType get_tensor_dtype(const std::string& name) const;
+
 private:
     // Store device buffers mapped by tensor name
     std::unordered_map<std::string, std::shared_ptr<DeviceBuffer<char>>> device_weights_;
+    std::unordered_map<std::string, DType> dtypes_;
 };
 
 #endif // MEMORY_ALLOCATOR_H

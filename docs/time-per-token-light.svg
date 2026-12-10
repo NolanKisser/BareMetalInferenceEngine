@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 444" width="900" height="444" role="img" aria-label="Time per Qwen2.5 0.5B token, by kind of work. Tiled matrix multiply, 100 tokens: 12.13 ms, of which matrix multiplies 10.01, attention 0.26, other kernels 0.25, and CPU, copies and gaps 1.61. + Matrix-vector kernel, 100 tokens: 5.80 ms, of which matrix multiplies 2.63, attention 0.26, other kernels 0.25, and CPU, copies and gaps 2.66. + CUDA graphs, 100 tokens: 3.54 ms, of which matrix multiplies 2.60, attention 0.26, other kernels 0.23, and CPU, copies and gaps 0.44. + Split attention, 100 tokens: 3.37 ms, of which matrix multiplies 2.66, attention 0.10, other kernels 0.23, and CPU, copies and gaps 0.38. + CUDA graphs, 8,000 tokens: 14.10 ms, of which matrix multiplies 2.71, attention 10.86, other kernels 0.24, and CPU, copies and gaps 0.29. + Split attention, 8,000 tokens: 3.95 ms, of which matrix multiplies 2.66, attention 0.65, other kernels 0.24, and CPU, copies and gaps 0.40." font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 508" width="900" height="508" role="img" aria-label="Time per Qwen2.5 0.5B token, by kind of work. Tiled matrix multiply, 100 tokens: 12.13 ms, of which matrix multiplies 10.01, attention 0.26, other kernels 0.25, and CPU, copies and gaps 1.61. + Matrix-vector kernel, 100 tokens: 5.80 ms, of which matrix multiplies 2.63, attention 0.26, other kernels 0.25, and CPU, copies and gaps 2.66. + CUDA graphs, 100 tokens: 3.54 ms, of which matrix multiplies 2.60, attention 0.26, other kernels 0.23, and CPU, copies and gaps 0.44. + Split attention, 100 tokens: 3.37 ms, of which matrix multiplies 2.66, attention 0.10, other kernels 0.23, and CPU, copies and gaps 0.38. + 16-bit weights, 100 tokens: 2.24 ms, of which matrix multiplies 1.60, attention 0.10, other kernels 0.23, and CPU, copies and gaps 0.32. + CUDA graphs, 8,000 tokens: 14.10 ms, of which matrix multiplies 2.71, attention 10.86, other kernels 0.24, and CPU, copies and gaps 0.29. + Split attention, 8,000 tokens: 3.95 ms, of which matrix multiplies 2.66, attention 0.65, other kernels 0.24, and CPU, copies and gaps 0.40. + 16-bit weights, 8,000 tokens: 2.79 ms, of which matrix multiplies 1.61, attention 0.63, other kernels 0.23, and CPU, copies and gaps 0.31." font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
 <style>@keyframes m0{from{transform:scaleX(0)}}.m0{animation:m0 0.80s cubic-bezier(.2,.7,.2,1) 0.30s both}
 @keyframes m1{from{opacity:0}}.m1{animation:m1 0.40s ease-out 0.90s both}
 @keyframes m2{from{transform:scaleX(0)}}.m2{animation:m2 0.80s cubic-bezier(.2,.7,.2,1) 0.75s both}
@@ -11,28 +11,32 @@
 @keyframes m9{from{opacity:0}}.m9{animation:m9 0.40s ease-out 2.70s both}
 @keyframes m10{from{transform:scaleX(0)}}.m10{animation:m10 0.80s cubic-bezier(.2,.7,.2,1) 2.55s both}
 @keyframes m11{from{opacity:0}}.m11{animation:m11 0.40s ease-out 3.15s both}
+@keyframes m12{from{transform:scaleX(0)}}.m12{animation:m12 0.80s cubic-bezier(.2,.7,.2,1) 3.00s both}
+@keyframes m13{from{opacity:0}}.m13{animation:m13 0.40s ease-out 3.60s both}
+@keyframes m14{from{transform:scaleX(0)}}.m14{animation:m14 0.80s cubic-bezier(.2,.7,.2,1) 3.45s both}
+@keyframes m15{from{opacity:0}}.m15{animation:m15 0.40s ease-out 4.05s both}
 .grow{transform-box:fill-box;transform-origin:0 50%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 
-<rect x="0.5" y="0.5" width="899" height="443" rx="8" fill="#fcfcfb" stroke="#e1e0d9"/>
-<text x="28.0" y="46.0" font-size="21" fill="#0b0b0b" text-anchor="start" font-weight="600">Time per Qwen2.5 0.5B token: 12.1 ms at the start, 3.4 ms now</text>
+<rect x="0.5" y="0.5" width="899" height="507" rx="8" fill="#fcfcfb" stroke="#e1e0d9"/>
+<text x="28.0" y="46.0" font-size="21" fill="#0b0b0b" text-anchor="start" font-weight="600">Time per Qwen2.5 0.5B token: 12.1 ms at the start, 2.2 ms now</text>
 <text x="28.0" y="70.0" font-size="14" fill="#52514e" text-anchor="start" font-weight="400">Milliseconds per token. GPU work is from Nsight Systems; the rest of each measured token is CPU work, copies and gaps.</text>
 <rect x="28" y="91" width="10" height="10" rx="2" fill="#00b894"/><text x="43.0" y="100.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">Matrix multiplies</text>
 <rect x="168.48000000000002" y="91" width="10" height="10" rx="2" fill="#6a4ce2"/><text x="183.5" y="100.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">Attention</text>
 <rect x="267.62" y="91" width="10" height="10" rx="2" fill="#f2a600"/><text x="282.6" y="100.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">Other kernels</text>
 <rect x="392.5" y="91" width="10" height="10" rx="2" fill="#d6d5cd"/><text x="407.5" y="100.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">CPU, copies and launch gaps</text>
-<line x1="196.0" x2="196.0" y1="142" y2="374" stroke="#c3c2b7"/>
-<text x="196.0" y="390.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">0 ms</text>
-<line x1="308.0" x2="308.0" y1="142" y2="374" stroke="#e1e0d9"/>
-<text x="308.0" y="390.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">3 ms</text>
-<line x1="420.0" x2="420.0" y1="142" y2="374" stroke="#e1e0d9"/>
-<text x="420.0" y="390.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">6 ms</text>
-<line x1="532.0" x2="532.0" y1="142" y2="374" stroke="#e1e0d9"/>
-<text x="532.0" y="390.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">9 ms</text>
-<line x1="644.0" x2="644.0" y1="142" y2="374" stroke="#e1e0d9"/>
-<text x="644.0" y="390.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">12 ms</text>
-<line x1="756.0" x2="756.0" y1="142" y2="374" stroke="#e1e0d9"/>
-<text x="756.0" y="390.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">15 ms</text>
+<line x1="196.0" x2="196.0" y1="142" y2="438" stroke="#c3c2b7"/>
+<text x="196.0" y="454.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">0 ms</text>
+<line x1="308.0" x2="308.0" y1="142" y2="438" stroke="#e1e0d9"/>
+<text x="308.0" y="454.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">3 ms</text>
+<line x1="420.0" x2="420.0" y1="142" y2="438" stroke="#e1e0d9"/>
+<text x="420.0" y="454.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">6 ms</text>
+<line x1="532.0" x2="532.0" y1="142" y2="438" stroke="#e1e0d9"/>
+<text x="532.0" y="454.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">9 ms</text>
+<line x1="644.0" x2="644.0" y1="142" y2="438" stroke="#e1e0d9"/>
+<text x="644.0" y="454.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">12 ms</text>
+<line x1="756.0" x2="756.0" y1="142" y2="438" stroke="#e1e0d9"/>
+<text x="756.0" y="454.0" font-size="11" fill="#6f6d68" text-anchor="middle" font-weight="400">15 ms</text>
 <text x="28.0" y="136.0" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="600">Generating 100 tokens</text>
 <text x="28.0" y="163.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">Tiled matrix multiply</text>
 <g class="grow m0"><rect x="196.0" y="148" width="371.8" height="22" fill="#00b894"/><text x="381.9" y="163.5" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="500">10.0</text><rect x="569.8" y="148" width="7.8" height="22" fill="#6a4ce2"/><rect x="579.6" y="148" width="7.2" height="22" fill="#f2a600"/><path fill="#d6d5cd" d="M588.8 148.0H645.0Q649.0 148.0 649.0 152.0V166.0Q649.0 170.0 645.0 170.0H588.8Z"/><text x="618.9" y="163.5" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="500">1.6</text></g>
@@ -46,13 +50,19 @@
 <text x="28.0" y="259.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">+ Split attention</text>
 <g class="grow m6"><rect x="196.0" y="244" width="97.3" height="22" fill="#00b894"/><text x="244.6" y="259.5" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="500">2.7</text><rect x="295.3" y="244" width="1.9" height="22" fill="#6a4ce2"/><rect x="299.1" y="244" width="6.7" height="22" fill="#f2a600"/><path fill="#d6d5cd" d="M307.9 244.0H318.0Q322.0 244.0 322.0 248.0V262.0Q322.0 266.0 318.0 266.0H307.9Z"/></g>
 <g class="m7"><text x="330.0" y="260.0" font-size="14" fill="#0b0b0b" text-anchor="start" font-weight="600">3.37 ms</text></g>
-<text x="28.0" y="298.0" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="600">Generating 8,000 tokens, average per token</text>
-<text x="28.0" y="325.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">+ CUDA graphs</text>
-<g class="grow m8"><rect x="196.0" y="310" width="99.1" height="22" fill="#00b894"/><text x="245.6" y="325.5" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="500">2.7</text><rect x="297.1" y="310" width="403.5" height="22" fill="#6a4ce2"/><text x="498.9" y="325.5" font-size="12" fill="#fcfcfb" text-anchor="middle" font-weight="500">10.9</text><rect x="702.7" y="310" width="6.9" height="22" fill="#f2a600"/><path fill="#d6d5cd" d="M711.6 310.0H718.6Q722.6 310.0 722.6 314.0V328.0Q722.6 332.0 718.6 332.0H711.6Z"/></g>
-<g class="m9"><text x="730.6" y="326.0" font-size="14" fill="#0b0b0b" text-anchor="start" font-weight="600">14.10 ms</text></g>
-<text x="28.0" y="357.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">+ Split attention</text>
-<g class="grow m10"><rect x="196.0" y="342" width="97.4" height="22" fill="#00b894"/><text x="244.7" y="357.5" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="500">2.7</text><rect x="295.4" y="342" width="22.3" height="22" fill="#6a4ce2"/><rect x="319.7" y="342" width="6.8" height="22" fill="#f2a600"/><path fill="#d6d5cd" d="M328.6 342.0H339.6Q343.6 342.0 343.6 346.0V360.0Q343.6 364.0 339.6 364.0H328.6Z"/></g>
-<g class="m11"><text x="351.6" y="358.0" font-size="14" fill="#0b0b0b" text-anchor="start" font-weight="600">3.95 ms</text></g>
-<line x1="28" x2="872" y1="404" y2="404" stroke="#e1e0d9"/>
-<text x="28.0" y="426.0" font-size="12" fill="#6f6d68" text-anchor="start" font-weight="400">Segments under 1 ms are not labeled. Data: benchmarks/results/profiles/, versions/ and length/</text>
+<text x="28.0" y="291.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">+ 16-bit weights</text>
+<g class="grow m8"><rect x="196.0" y="276" width="57.8" height="22" fill="#00b894"/><text x="224.9" y="291.5" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="500">1.6</text><rect x="255.8" y="276" width="1.6" height="22" fill="#6a4ce2"/><rect x="259.4" y="276" width="6.5" height="22" fill="#f2a600"/><path fill="#d6d5cd" d="M268.0 276.0H275.8Q279.8 276.0 279.8 280.0V294.0Q279.8 298.0 275.8 298.0H268.0Z"/></g>
+<g class="m9"><text x="287.8" y="292.0" font-size="14" fill="#0b0b0b" text-anchor="start" font-weight="600">2.24 ms</text></g>
+<text x="28.0" y="330.0" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="600">Generating 8,000 tokens, average per token</text>
+<text x="28.0" y="357.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">+ CUDA graphs</text>
+<g class="grow m10"><rect x="196.0" y="342" width="99.1" height="22" fill="#00b894"/><text x="245.6" y="357.5" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="500">2.7</text><rect x="297.1" y="342" width="403.5" height="22" fill="#6a4ce2"/><text x="498.9" y="357.5" font-size="12" fill="#fcfcfb" text-anchor="middle" font-weight="500">10.9</text><rect x="702.7" y="342" width="6.9" height="22" fill="#f2a600"/><path fill="#d6d5cd" d="M711.6 342.0H718.6Q722.6 342.0 722.6 346.0V360.0Q722.6 364.0 718.6 364.0H711.6Z"/></g>
+<g class="m11"><text x="730.6" y="358.0" font-size="14" fill="#0b0b0b" text-anchor="start" font-weight="600">14.10 ms</text></g>
+<text x="28.0" y="389.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">+ Split attention</text>
+<g class="grow m12"><rect x="196.0" y="374" width="97.4" height="22" fill="#00b894"/><text x="244.7" y="389.5" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="500">2.7</text><rect x="295.4" y="374" width="22.3" height="22" fill="#6a4ce2"/><rect x="319.7" y="374" width="6.8" height="22" fill="#f2a600"/><path fill="#d6d5cd" d="M328.6 374.0H339.6Q343.6 374.0 343.6 378.0V392.0Q343.6 396.0 339.6 396.0H328.6Z"/></g>
+<g class="m13"><text x="351.6" y="390.0" font-size="14" fill="#0b0b0b" text-anchor="start" font-weight="600">3.95 ms</text></g>
+<text x="28.0" y="421.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="400">+ 16-bit weights</text>
+<g class="grow m14"><rect x="196.0" y="406" width="58.2" height="22" fill="#00b894"/><text x="225.1" y="421.5" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="500">1.6</text><rect x="256.2" y="406" width="21.5" height="22" fill="#6a4ce2"/><rect x="279.8" y="406" width="6.6" height="22" fill="#f2a600"/><path fill="#d6d5cd" d="M288.3 406.0H296.0Q300.0 406.0 300.0 410.0V424.0Q300.0 428.0 296.0 428.0H288.3Z"/></g>
+<g class="m15"><text x="308.0" y="422.0" font-size="14" fill="#0b0b0b" text-anchor="start" font-weight="600">2.79 ms</text></g>
+<line x1="28" x2="872" y1="468" y2="468" stroke="#e1e0d9"/>
+<text x="28.0" y="490.0" font-size="12" fill="#6f6d68" text-anchor="start" font-weight="400">Segments under 1 ms are not labeled. Data: benchmarks/results/profiles/, versions/ and length/</text>
 </svg>

@@ -22,6 +22,7 @@ void MemoryAllocator::allocate_and_copy_weights(const std::vector<std::shared_pt
 
         // Store in our map
         device_weights_[tensor->name] = d_buffer;
+        dtypes_[tensor->name] = tensor->dtype;
         total_bytes += tensor->size_bytes;
         
         std::cout << "Mapped tensor " << tensor->name << " to GPU. (" << tensor->size_bytes << " bytes)" << std::endl;
@@ -36,6 +37,10 @@ void* MemoryAllocator::get_device_tensor(const std::string& name) const {
         return it->second->get();
     }
     return nullptr;
+}
+
+DType MemoryAllocator::get_tensor_dtype(const std::string& name) const {
+    return dtypes_.at(name);
 }
 
 size_t MemoryAllocator::get_tensor_bytes(const std::string& name) const {

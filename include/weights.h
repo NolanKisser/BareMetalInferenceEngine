@@ -7,10 +7,16 @@
 #include <string>
 #include <vector>
 
-// Basic tensor structure. Data is always 32-bit float, row-major.
+// Element type of a stored tensor.
+enum class DType { F32, F16 };
+
+inline size_t dtype_bytes(DType dtype) { return dtype == DType::F16 ? 2 : 4; }
+
+// Basic tensor structure, row-major.
 struct Tensor {
     std::string name;
     std::vector<int> shape;
+    DType dtype = DType::F32;
     void* data = nullptr;
     size_t size_bytes = 0;
 
@@ -40,7 +46,9 @@ struct ModelConfig {
 };
 
 // Reads a directory written by scripts/export_llama.py or scripts/export_gguf.py,
-// which contains model_index.txt and model.bin.
+// which contains model_index.txt and model.bin. Version 1 lists each tensor as
+// "name offset bytes rows cols", all 32-bit float. Version 2 adds the type after
+// the name, "name f32|f16 offset bytes rows cols".
 class ModelLoader {
 public:
     // Returns false and prints the reason if the export is missing or invalid.

@@ -1,11 +1,14 @@
 """Converts a Hugging Face Llama model to the format ModelLoader reads.
 
-Usage: python export_llama.py <hf_model_dir> <output_dir>
+Usage: python export_llama.py <hf_model_dir> <output_dir> [--dtype f32|f16]
 
 Reads config.json and model.safetensors only, and never loads pickle files.
-Writes model_index.txt and model.bin, with every tensor as 32-bit float. Linear
-projections are transposed to [in, out], because the engine multiplies a row
-vector by the weight matrix. Also writes tokenizer.txt from tokenizer.json when
+Writes model_index.txt and model.bin. Linear projections are transposed to
+[in, out], because the engine multiplies a row vector by the weight matrix.
+With --dtype f16, matrices are stored as 16-bit floats, which halves the bytes the
+engine reads per token. Norm weights and biases stay 32-bit. The default is f32.
+model_index.txt is version 2, which names each tensor's type.
+16-bit storage rounds 32-bit weights, so logits change slightly. Also writes tokenizer.txt from tokenizer.json when
 the tokenizer is the SentencePiece-style BPE that src/tokenizer.cpp implements.
 """
 import json
@@ -176,10 +179,18 @@ def write_tokenizer(json_path, config, output_path):
 
 
 def main():
-    if len(sys.argv) != 3:
+    args = sys.argv[1:]
+    dtype = "f32"
+    if "--dtype" in args:
+        at = args.index("--dtype")
+        if at + 1 >= len(args) or args[at + 1] not in ("f32", "f16"):
+            sys.exit("--dtype must be f32 or f16")
+        dtype = args[at + 1]
+        del args[at:at + 2]
+    if len(args) != 2:
         sys.exit(__doc__)
-    model_dir = pathlib.Path(sys.argv[1])
-    output_dir = pathlib.Path(sys.argv[2])
+    model_dir = pathlib.Path(args[0])
+    output_dir = pathlib.Path(args[1])
     config = read_config(model_dir / "config.json")
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -210,7 +221,7 @@ def main():
             sys.exit("Missing tensors: " + ", ".join(sorted(missing)))
 
         lines = [
-            "baremetal-llama 1",
+            "baremetal-llama 2",
             f"dim {config['hidden_size']}",
             f"hidden_dim {config['intermediate_size']}",
             f"vocab_size {config['vocab_size']}",
@@ -231,9 +242,12 @@ def main():
                     sys.exit(f"{source} has {data.ndim} dimensions")
                 if transpose:
                     data = data.T
-                binary.write(np.ascontiguousarray(data).tobytes())
-                lines.append(f"{name} {offset} {data.size * 4} {data.shape[0]} {data.shape[1]}")
-                offset += data.size * 4
+                # Matrices take the requested type; one-row tensors (norms) stay 32-bit.
+                kind = dtype if data.shape[0] > 1 else "f32"
+                data = np.ascontiguousarray(data, dtype="<f2" if kind == "f16" else "<f4")
+                binary.write(data.tobytes())
+                lines.append(f"{name} {kind} {offset} {data.nbytes} {data.shape[0]} {data.shape[1]}")
+                offset += data.nbytes
 
     (output_dir / "model_index.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Wrote {len(tensors)} tensors, {offset / 1e6:.1f} MB, to {output_dir}")
