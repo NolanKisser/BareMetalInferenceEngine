@@ -38,8 +38,10 @@ class Export:
     def __init__(self, directory):
         self.directory = pathlib.Path(directory)
         lines = (self.directory / "model_index.txt").read_text(encoding="utf-8").split("\n")
-        if lines[0].split() != ["baremetal-llama", "1"]:
-            sys.exit(f"{directory} is not a version 1 export")
+        header = lines[0].split()
+        if header[0] != "baremetal-llama" or header[1] not in ("1", "2"):
+            sys.exit(f"{directory} is not a version 1 or 2 export")
+        version = int(header[1])
         self.settings, self.index = {}, {}
         remaining = None
         for line in lines[1:]:
@@ -52,18 +54,20 @@ class Export:
                 else:
                     self.settings[parts[0]] = float(parts[1]) if "." in parts[1] or "e" in parts[1] else int(parts[1])
             else:
-                name, offset, size, rows, cols = parts
-                self.index[name] = (int(offset), int(size), int(rows), int(cols))
+                if version == 1:
+                    parts.insert(1, "f32")
+                name, kind, offset, size, rows, cols = parts
+                self.index[name] = (kind, int(offset), int(size), int(rows), int(cols))
         self.settings.setdefault("num_kv_heads", self.settings["num_heads"])
-        self.binary = np.memmap(self.directory / "model.bin", dtype="<f4", mode="r")
+        self.binary = np.memmap(self.directory / "model.bin", dtype=np.uint8, mode="r")
 
     def __contains__(self, name):
         return name in self.index
 
     def __getitem__(self, name):
-        offset, size, rows, cols = self.index[name]
-        start = offset // 4
-        return np.asarray(self.binary[start:start + size // 4]).reshape(rows, cols)
+        kind, offset, size, rows, cols = self.index[name]
+        raw = self.binary[offset:offset + size]
+        return np.frombuffer(raw, dtype="<f2" if kind == "f16" else "<f4").astype(np.float32).reshape(rows, cols)
 
 
 # --------------------------------------------------------------------------- tokenizer

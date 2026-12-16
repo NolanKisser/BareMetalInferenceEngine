@@ -75,6 +75,17 @@ int main() {
     check(!loads(dir, settings + "num_kv_heads 3\ntensors 1\nfirst 0 4 1 1\n", weights),
           "rejects a head count that is not a multiple of num_kv_heads");
 
+    // Version 2 names each tensor's type. A 16-bit tensor of 2 x 2 takes 8 bytes.
+    std::string v2 = settings;
+    v2.replace(v2.find("baremetal-llama 1"), 17, "baremetal-llama 2");
+    ModelLoader typed;
+    write_export(dir, v2 + "tensors 2\nfirst f32 0 8 1 2\nsecond f16 8 8 2 2\n", weights);
+    check(typed.load(dir.string()) && typed.get_tensors().size() == 2 && typed.get_tensors()[0]->dtype == DType::F32 &&
+              typed.get_tensors()[1]->dtype == DType::F16 && typed.get_tensors()[1]->size_bytes == 8,
+          "reads version 2 tensor types");
+    check(!loads(dir, v2 + "tensors 1\nfirst f16 0 8 1 2\n", weights), "rejects a 16-bit size that does not match the shape");
+    check(!loads(dir, v2 + "tensors 1\nfirst bf16 0 4 1 2\n", weights), "rejects an unknown tensor type");
+
     std::string odd_head = settings;
     odd_head.replace(odd_head.find("dim 8"), 5, "dim 6");
     check(!loads(dir, odd_head + "tensors 1\nfirst 0 4 1 1\n", weights), "rejects an odd head size");

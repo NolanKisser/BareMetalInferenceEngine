@@ -2,6 +2,7 @@
 #define KERNELS_CUH
 
 #include <cuda_runtime.h>
+#include <cuda_fp16.h>
 
 // Launch configurations and math kernels
 
@@ -26,6 +27,10 @@ void launch_gemm(float* C, float* A, float* B, int M, int N, int K, cudaStream_t
 // 3b. Matrix-vector product for one token: y = x * W. x is [K], W is [K x N], y is [N].
 // y must not alias x or W.
 void launch_gemv(float* y, const float* x, const float* W, int N, int K, cudaStream_t stream = 0);
+// The same with 16-bit weights, accumulating in 32-bit. N must be even; throws
+// std::invalid_argument otherwise. With the same weight values it gives exactly
+// the result of the 32-bit version.
+void launch_gemv(float* y, const float* x, const __half* W, int N, int K, cudaStream_t stream = 0);
 
 // 4. Softmax, in place
 void launch_softmax(float* x, int size, cudaStream_t stream = 0);
@@ -60,5 +65,6 @@ void launch_attention(float* out, float* q, float* k_cache, float* v_cache, floa
 // 9. Copies row *token of an embedding table [vocab x dim] into out [dim]. The
 // token id is read from device memory when the kernel runs.
 void launch_embedding(float* out, const float* table, const int* token, int dim, cudaStream_t stream = 0);
+void launch_embedding(float* out, const __half* table, const int* token, int dim, cudaStream_t stream = 0);
 
 #endif // KERNELS_CUH

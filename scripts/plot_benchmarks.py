@@ -33,8 +33,8 @@ THEMES = {
 
 # (file prefix, chart label, logits_test output, scale maximum, scale step)
 MODELS = (
-    ("", "tinyllama-15M", "Llama, 15M parameters", "logits_test.txt", 4000, 1000),
-    ("qwen_", "Qwen2.5 0.5B", "Qwen2, 494M parameters", "qwen_logits_test.txt", 400, 100),
+    ("", "tinyllama-15M", "Llama, 15M parameters", "logits_test.txt", 5000, 1000),
+    ("qwen_", "Qwen2.5 0.5B", "Qwen2, 494M parameters", "qwen_logits_test.txt", 500, 100),
 )
 
 

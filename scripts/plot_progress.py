@@ -28,6 +28,7 @@ VERSIONS = [
     ("2-gemv", "+ Matrix-vector kernel"),
     ("3-graphs", "+ CUDA graphs"),
     ("4-split-attention", "+ Split attention"),
+    ("5-fp16", "+ 16-bit weights"),
 ]
 LENGTHS = (100, 500, 1000, 2000, 4000, 8000)
 
@@ -59,7 +60,7 @@ def pooled_ms(paths):
 def read_data():
     versions = RESULTS / "versions"
     data = {"models": [], "device": None}
-    for prefix, name, axis_max, axis_step in (("tokens", "tinyllama-15M", 4000, 1000), ("qwen_tokens", "Qwen2.5 0.5B", 400, 100)):
+    for prefix, name, axis_max, axis_step in (("tokens", "tinyllama-15M", 5000, 1000), ("qwen_tokens", "Qwen2.5 0.5B", 500, 100)):
         rates = []
         for version, _ in VERSIONS:
             paths = sorted(versions.glob(f"{version}_{prefix}_baremetal_run*.json"))
@@ -77,7 +78,7 @@ def read_data():
             if tokens == 100:
                 total = pooled_ms(sorted(versions.glob(f"{version}_qwen_tokens_baremetal_run*.json")))
             else:
-                name = "qwen_baremetal_before_split" if version == "3-graphs" else "qwen_baremetal"
+                name = {"3-graphs": "qwen_baremetal_before_split", "4-split-attention": "qwen_baremetal_f32"}.get(version, "qwen_baremetal")
                 total = pooled_ms([RESULTS / "length" / f"{name}_{tokens}.json"])
             parts = dict(profile["gpu_ms_per_token"])
             parts["rest"] = total - sum(parts.values())
@@ -88,7 +89,7 @@ def read_data():
 
     # Rates against length
     series = {}
-    for key, name in (("after", "qwen_baremetal"), ("before", "qwen_baremetal_before_split"), ("pytorch", "qwen_pytorch")):
+    for key, name in (("after", "qwen_baremetal"), ("f32", "qwen_baremetal_f32"), ("before", "qwen_baremetal_before_split"), ("pytorch", "qwen_pytorch")):
         series[key] = []
         for n in LENGTHS:
             result = read(RESULTS / "length" / f"{name}_{n}.json")
@@ -171,12 +172,12 @@ def text_width(content, size):
 def draw_progress(d, theme):
     c = THEMES[theme]
     motion = Motion()
-    width, height = 900, 372
+    width, height = 900, 406
     first, last = d["models"][0]["rates"][0], d["models"][0]["rates"][-1]
     q_first, q_last = d["models"][1]["rates"][0], d["models"][1]["rates"][-1]
     body = [
         text(28, 46, f"Tokens per second after each change: {last / first:.1f}× on tinyllama-15M, {q_last / q_first:.1f}× on Qwen2.5 0.5B", 21, c["ink"], weight=600),
-        text(28, 70, f"Greedy generation of 100 tokens in 32-bit floats on one {d['device']}, median of 40 runs. Each row adds one change.", 14, c["ink2"]),
+        text(28, 70, f"Greedy generation of 100 tokens, 32-bit arithmetic, on one {d['device']}, median of 40 runs. Each row adds one change.", 14, c["ink2"]),
         legend_item(28, 100, c["baremetal"], "BareMetal", c),
         legend_item(124, 100, c["pytorch"], "PyTorch with Hugging Face transformers", c, dashed=True, line=True),
     ]
@@ -187,7 +188,7 @@ def draw_progress(d, theme):
         sx = lambda v: left + plot_width * v / m["axis_max"]
         top = 140
         body.append(text(x0, top, m["name"], 15, c["ink"], weight=600))
-        grid_top, grid_bottom = top + 14, top + 14 + 4 * 34
+        grid_top, grid_bottom = top + 14, top + 14 + len(VERSIONS) * 34
         for tick in range(0, m["axis_max"] + 1, m["axis_step"]):
             color = c["axis"] if tick == 0 else c["grid"]
             body.append(f'<line x1="{sx(tick):.1f}" x2="{sx(tick):.1f}" y1="{grid_top}" y2="{grid_bottom}" stroke="{color}"/>')
@@ -209,7 +210,7 @@ def draw_progress(d, theme):
     body.append(text(28, height - 18, "Multiples are against the first row. Each model has its own scale. Data: benchmarks/results/versions/", 12, c["muted"]))
     label = (f"Tokens per second after each change. tinyllama-15M: " + ", ".join(f"{r:,.0f}" for r in d["models"][0]["rates"])
              + f"; PyTorch {d['models'][0]['pytorch']:,.0f}. Qwen2.5 0.5B: " + ", ".join(f"{r:,.0f}" for r in d["models"][1]["rates"])
-             + f"; PyTorch {d['models'][1]['pytorch']:,.0f}. The changes, in order: a matrix-vector kernel, CUDA graphs and split attention.")
+             + f"; PyTorch {d['models'][1]['pytorch']:,.0f}. The changes, in order: a matrix-vector kernel, CUDA graphs, split attention and 16-bit weights.")
     return svg(width, height, label, theme, motion, body)
 
 
@@ -303,7 +304,7 @@ def draw_long_generation(d, theme):
     motion = Motion()
     width, height = 900, 476
     left, right, top, bottom = 78, 640, 128, 376
-    y_max = 350
+    y_max = 500
     log_lo, log_hi = math.log10(LENGTHS[0]), math.log10(LENGTHS[-1])
     sx = lambda n: left + (right - left) * (math.log10(n) - log_lo) / (log_hi - log_lo)
     sy = lambda v: bottom - (bottom - top) * v / y_max
@@ -311,12 +312,13 @@ def draw_long_generation(d, theme):
     lead_short, lead_long = s["after"][0] / s["pytorch"][0], s["after"][-1] / s["pytorch"][-1]
     body = [
         text(28, 46, f"Qwen2.5 0.5B tokens per second by generation length: {lead_long:.1f}× PyTorch at 8,000 tokens", 21, c["ink"], weight=600),
-        text(28, 70, f"Average over the whole generation, greedy, 32-bit floats, on one {d['device']}. Both engines generate the same tokens.", 14, c["ink2"]),
+        text(28, 70, f"Average over the whole generation, greedy, on one {d['device']}. PyTorch runs in 32-bit floats; every line generated the same tokens.", 14, c["ink2"]),
         legend_item(28, 100, c["baremetal"], "BareMetal", c, line=True),
-        legend_item(126, 100, c["muted"], "BareMetal before split attention", c, dashed=True, line=True),
-        legend_item(358, 100, c["pytorch"], "PyTorch with Hugging Face transformers", c, line=True),
+        legend_item(126, 100, c["baremetal"] + '" stroke-opacity="0.45', "with 32-bit weights", c, line=True),
+        legend_item(272, 100, c["muted"], "before split attention", c, dashed=True, line=True),
+        legend_item(434, 100, c["pytorch"], "PyTorch with Hugging Face transformers", c, line=True),
     ]
-    for tick in range(0, y_max + 1, 50):
+    for tick in range(0, y_max + 1, 100):
         color = c["axis"] if tick == 0 else c["grid"]
         body.append(f'<line x1="{left}" x2="{right}" y1="{sy(tick):.1f}" y2="{sy(tick):.1f}" stroke="{color}"/>')
         body.append(text(left - 8, sy(tick) + 4, f"{tick}", 12, c["muted"], "end"))
@@ -328,12 +330,15 @@ def draw_long_generation(d, theme):
     defs = (f'<clipPath id="reveal-{theme}"><rect class="grow {motion.grow(0.3, 1.8)}" x="{left - 10}" y="{top - 20}" '
             f'width="{right - left + 20}" height="{bottom - top + 40}"/></clipPath>')
     lines = []
-    for key, color, dashed in (("pytorch", c["pytorch"], False), ("before", c["muted"], True), ("after", c["baremetal"], False)):
+    for key, color, dashed, opacity in (("pytorch", c["pytorch"], False, 1), ("before", c["muted"], True, 1),
+                                        ("f32", c["baremetal"], False, 0.45), ("after", c["baremetal"], False, 1)):
         points = " ".join(f"{sx(n):.1f},{sy(v):.1f}" for n, v in zip(LENGTHS, s[key]))
         dash = ' stroke-dasharray="6 5"' if dashed else ""
-        lines.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"{dash}/>')
+        alpha = f' opacity="{opacity}"' if opacity < 1 else ""
+        series = [f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"{dash}/>']
         for n, v in zip(LENGTHS, s[key]):
-            lines.append(f'<circle cx="{sx(n):.1f}" cy="{sy(v):.1f}" r="4" fill="{color}" stroke="{c["surface"]}" stroke-width="2"/>')
+            series.append(f'<circle cx="{sx(n):.1f}" cy="{sy(v):.1f}" r="4" fill="{color}" stroke="{c["surface"]}" stroke-width="2"/>')
+        lines.append(f'<g{alpha}>' + "".join(series) + "</g>")
     body.append(f'<g clip-path="url(#reveal-{theme})">' + "".join(lines) + "</g>")
 
     # End labels. The two lower lines end within 2 tokens/s of each other, so
@@ -341,11 +346,12 @@ def draw_long_generation(d, theme):
     end = sx(LENGTHS[-1]) + 12
     labels = [
         (sy(s["after"][-1]) + 5, f"{s['after'][-1]:.0f}", "BareMetal"),
+        (sy(s["f32"][-1]) + 5, f"{s['f32'][-1]:.0f}", "BareMetal with 32-bit weights"),
         (sy(s["before"][-1]) - 10, f"{s['before'][-1]:.0f}", "BareMetal before split attention"),
         (sy(s["pytorch"][-1]) + 18, f"{s['pytorch'][-1]:.0f}", "PyTorch"),
     ]
     if s["before"][-1] < s["pytorch"][-1]:
-        labels[1], labels[2] = (labels[1][0] + 28, *labels[1][1:]), (labels[2][0] - 28, *labels[2][1:])
+        labels[2], labels[3] = (labels[2][0] + 28, *labels[2][1:]), (labels[3][0] - 28, *labels[3][1:])
     group = []
     for y, value, name in labels:
         group.append(text(end, y, value, 14, c["ink"], weight=600) + text(end + 6 + text_width(value, 14), y, name, 12, c["ink2"]))
@@ -357,7 +363,7 @@ def draw_long_generation(d, theme):
     body.append(text(28, height - 18, "Each new token attends to every earlier one, so attention costs more as the sequence grows. Data: benchmarks/results/length/", 12, c["muted"]))
     describe = lambda key: ", ".join(f"{v:.0f} at {n:,}" for n, v in zip(LENGTHS, s[key]))
     label = (f"Qwen2.5 0.5B tokens per second by number of tokens generated. BareMetal: {describe('after')}. "
-             f"BareMetal before split attention: {describe('before')}. PyTorch: {describe('pytorch')}.")
+             f"BareMetal with 32-bit weights: {describe('f32')}. BareMetal before split attention: {describe('before')}. PyTorch: {describe('pytorch')}.")
     return svg(width, height, label, theme, motion, body, defs)
 
 

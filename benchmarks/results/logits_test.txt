@@ -10,5 +10,10 @@ PASS  logits at all 48 positions: worst error 0.000026, limit 0.010
 PASS  most likely next token: 0 of 48 positions differ
 PASS  reset, then the whole sequence in one call: worst error 0.000010
 PASS  without CUDA graphs: 0 of 48 positions differ from the graph's logits
+KV Cache Initialized.
+  Layers: 6
+  Max Seq Len: 256
+  Total VRAM Allocated: 3.375 MB
+PASS  same logits as models/tinyllama-15M/export: 0 of 48 positions differ
 
 0 check(s) failed

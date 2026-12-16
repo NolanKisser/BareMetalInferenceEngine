@@ -168,6 +168,49 @@ void launch_gemv(float* y, const float* x, const float* W, int N, int K, cudaStr
     CUDA_CHECK(cudaGetLastError());
 }
 
+// The same product with 16-bit weights, which halves the bytes read. Each lane
+// reads two adjacent weights as one __half2, so a warp still makes one coalesced
+// 128-byte read per row, now covering 64 columns. Products and sums stay 32-bit,
+// in the same order as gemv_kernel: with the same weight values, both give
+// bit-identical results.
+static const int kGemvHalfColumns = 2 * kGemvColumns;
+
+__global__ void __launch_bounds__(kGemvColumns * kGemvSlices)
+gemv_f16_kernel(float* __restrict__ y, const float* __restrict__ x, const __half* __restrict__ W, int N, int K) {
+    __shared__ float partial[kGemvSlices][kGemvHalfColumns + 1];
+    const int lane = threadIdx.x;
+    const int slice = threadIdx.y;
+    const int col = blockIdx.x * kGemvHalfColumns + 2 * lane;  // N is even, so col + 1 < N too
+
+    float sum0 = 0.0f, sum1 = 0.0f;
+    if (col < N) {
+        #pragma unroll 4
+        for (int k = slice; k < K; k += kGemvSlices) {
+            const float2 w = __half22float2(*reinterpret_cast<const __half2*>(W + static_cast<size_t>(k) * N + col));
+            sum0 += x[k] * w.x;
+            sum1 += x[k] * w.y;
+        }
+    }
+    partial[slice][2 * lane] = sum0;
+    partial[slice][2 * lane + 1] = sum1;
+    __syncthreads();
+
+    // Warp `slice` adds up columns `slice` and `slice + 32` across all of the slices.
+    const float first = warp_reduce<SumOp>(partial[lane][slice]);
+    const float second = warp_reduce<SumOp>(partial[lane][slice + kGemvColumns]);
+    const int out_col = blockIdx.x * kGemvHalfColumns + slice;
+    if (lane == 0 && out_col < N) y[out_col] = first;
+    if (lane == 0 && out_col + kGemvColumns < N) y[out_col + kGemvColumns] = second;
+}
+
+void launch_gemv(float* y, const float* x, const __half* W, int N, int K, cudaStream_t stream) {
+    if (N % 2 != 0) throw std::invalid_argument("A 16-bit matrix-vector product needs an even number of columns, not " + std::to_string(N));
+    dim3 threads(kGemvColumns, kGemvSlices);
+    dim3 blocks((N + kGemvHalfColumns - 1) / kGemvHalfColumns);
+    gemv_f16_kernel<<<blocks, threads, 0, stream>>>(y, x, W, N, K);
+    CUDA_CHECK(cudaGetLastError());
+}
+
 
 // --- RoPE ---
 // One thread rotates one (x[i], x[i + head_dim / 2]) pair.
@@ -454,5 +497,15 @@ __global__ void embedding_kernel(float* out, const float* table, const int* toke
 
 void launch_embedding(float* out, const float* table, const int* token, int dim, cudaStream_t stream) {
     embedding_kernel<<<blocks_for(dim), kElementThreads, 0, stream>>>(out, table, token, dim);
+    CUDA_CHECK(cudaGetLastError());
+}
+
+__global__ void embedding_f16_kernel(float* out, const __half* table, const int* token, int dim) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx < dim) out[idx] = __half2float(table[static_cast<size_t>(*token) * dim + idx]);
+}
+
+void launch_embedding(float* out, const __half* table, const int* token, int dim, cudaStream_t stream) {
+    embedding_f16_kernel<<<blocks_for(dim), kElementThreads, 0, stream>>>(out, table, token, dim);
     CUDA_CHECK(cudaGetLastError());
 }

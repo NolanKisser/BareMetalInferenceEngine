@@ -36,38 +36,50 @@ public:
     void set_use_graphs(bool use_graphs) { use_graphs_ = use_graphs; }
 
 private:
+    // A weight matrix [rows x cols] on the device, stored as 32-bit or 16-bit floats.
+    struct Matrix {
+        const void* data = nullptr;
+        bool f16 = false;
+    };
+
     struct LayerWeights {
         float* attention_norm;
-        float* q_proj;
-        float* k_proj;
-        float* v_proj;
+        Matrix q_proj;
+        Matrix k_proj;
+        Matrix v_proj;
         float* q_bias;  // optional: nullptr when the model has no bias
         float* k_bias;
         float* v_bias;
-        float* o_proj;
+        Matrix o_proj;
         float* ffn_norm;
-        float* gate_proj;
-        float* up_proj;
-        float* down_proj;
+        Matrix gate_proj;
+        Matrix up_proj;
+        Matrix down_proj;
     };
 
-    float* weight(const std::string& name) const;
-    // Like weight(), but returns nullptr for a missing tensor. Checks the size of one that exists.
+    // A 32-bit vector of `elements` values, such as a norm's weights.
+    float* weight(const std::string& name, size_t elements) const;
+    // Like weight(), but returns nullptr for a missing tensor.
     float* optional_weight(const std::string& name, size_t elements) const;
+    // A matrix of either type. Throws std::runtime_error if it is missing or has another size.
+    Matrix matrix(const std::string& name, size_t rows, size_t cols) const;
+    // y [cols] = x [rows] * w [rows x cols]
+    void multiply(float* y, const float* x, const Matrix& w, int rows, int cols) const;
     float* new_buffer(size_t elements);
     void run_layers(int token);
-    // Queues one token's pass through the layers on stream_. With from_device, the
-    // token, position and attention length are read from step_device_ when the
-    // kernels run, so the queued work can be captured as a graph and replayed.
-    void enqueue_layers(bool from_device, int token, int seq_pos);
+    // Queues one token's pass through the layers on stream_. The token is read from
+    // step_device_. With from_device, so are the position and attention length,
+    // so the queued work can be captured as a graph and replayed; otherwise
+    // seq_pos is passed to the kernels directly.
+    void enqueue_layers(bool from_device, int seq_pos);
 
     std::shared_ptr<MemoryAllocator> allocator_;
     std::shared_ptr<KVCache> kv_cache_;
     ModelConfig config_;
 
-    float* token_embeddings_ = nullptr;
+    Matrix token_embeddings_;
     float* final_norm_ = nullptr;
-    float* lm_head_ = nullptr;
+    Matrix lm_head_;
     std::vector<LayerWeights> layers_;
 
     // Intermediate activation buffers (FP32)

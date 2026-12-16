@@ -5,7 +5,7 @@ copies the logits to the host and picks the next token there, as the engine does
 Both programs write the same JSON layout, including the tokens they generated, so
 plot_benchmarks.py can confirm that they did the same work.
 
-Usage: python pytorch_tokens.py <model_dir> [output.json] [--tokens N] [--repetitions N] [--prompt-ids <id> ...]
+Usage: python pytorch_tokens.py <model_dir> [output.json] [--tokens N] [--repetitions N] [--dtype f32|f16] [--prompt-ids <id> ...]
 
 <model_dir> is either a Hugging Face model directory, with config.json, or an export
 directory, with model_index.txt, as written by export_llama.py or export_gguf.py.
@@ -16,7 +16,8 @@ engines compute with the same numbers.
 Generation starts from the prompt, which defaults to the start token 1. All but the
 prompt's last token are fed in before the clock starts, so only the generated
 tokens are timed. --tokens defaults to 100 and --repetitions to 20, as in
-src/benchmark.cpp.
+src/benchmark.cpp. --dtype f16 runs the model in 16-bit floats, weights and
+arithmetic both; the default, f32, computes in 32-bit as the engine does.
 """
 import json
 import pathlib
@@ -37,8 +38,9 @@ REPETITIONS = 20
 def load_export(export_dir):
     """Builds a Llama or Qwen2 model from an export's model_index.txt and model.bin."""
     lines = (export_dir / "model_index.txt").read_text(encoding="utf-8").splitlines()
-    if lines[0] != "baremetal-llama 1":
-        sys.exit(f"{export_dir / 'model_index.txt'} is not a baremetal-llama 1 index")
+    version = lines[0].split()
+    if version[0] != "baremetal-llama" or version[1] not in ("1", "2"):
+        sys.exit(f"{export_dir / 'model_index.txt'} is not a version 1 or 2 index")
     settings = {}
     at = 1
     while not lines[at].startswith("tensors "):
@@ -46,12 +48,15 @@ def load_export(export_dir):
         settings[key] = float(value) if "." in value or "e" in value else int(value)
         at += 1
     entries = [line.split() for line in lines[at + 1:at + 1 + int(lines[at].split()[1])]]
+    if version[1] == "1":
+        entries = [[entry[0], "f32", *entry[1:]] for entry in entries]
 
-    blob = np.memmap(export_dir / "model.bin", dtype="<f4", mode="r")
+    # 16-bit tensors are widened to 32-bit floats: PyTorch computes in 32-bit.
+    blob = np.memmap(export_dir / "model.bin", dtype=np.uint8, mode="r")
     state = {}
-    for name, offset, size, rows, cols in entries:
+    for name, kind, offset, size, rows, cols in entries:
         offset, size, rows, cols = int(offset), int(size), int(rows), int(cols)
-        data = np.array(blob[offset // 4:(offset + size) // 4]).reshape(rows, cols)
+        data = np.frombuffer(blob[offset:offset + size], dtype="<f2" if kind == "f16" else "<f4").astype(np.float32).reshape(rows, cols)
         # The export stores linear projections as [in, out]; PyTorch wants [out, in].
         if name.endswith("_proj.weight") or name == "lm_head.weight":
             data = data.T
@@ -118,6 +123,13 @@ def main():
             options[flag] = int(args[at + 1])
             del args[at:at + 2]
     generated_tokens, repetitions = options["--tokens"], options["--repetitions"]
+    dtype = "f32"
+    if "--dtype" in args:
+        at = args.index("--dtype")
+        if at + 1 >= len(args) or args[at + 1] not in ("f32", "f16"):
+            sys.exit("--dtype must be f32 or f16")
+        dtype = args[at + 1]
+        del args[at:at + 2]
     if not 1 <= len(args) <= 2 or not prompt:
         sys.exit(__doc__)
     if not torch.cuda.is_available():
@@ -133,7 +145,7 @@ def main():
             local_files_only=True,
             use_safetensors=True,
         )
-    model = model.float().to("cuda").eval()
+    model = (model.half() if dtype == "f16" else model.float()).to("cuda").eval()
     # Capped by the context length, as src/benchmark.cpp does
     generated_tokens = min(generated_tokens, model.config.max_position_embeddings - (len(prompt) - 1))
 
@@ -149,13 +161,14 @@ def main():
 
     seconds = statistics.median(samples)
     print(f"Device: {torch.cuda.get_device_name(0)}  torch {torch.__version__}  transformers {transformers.__version__}")
-    print(f"Model: {model.config.model_type}  Attention: {model.config._attn_implementation}")
+    print(f"Model: {model.config.model_type} in {dtype}  Attention: {model.config._attn_implementation}")
     print(f"Median of {repetitions} repetitions: {seconds * 1000 / generated_tokens:.3f} ms per token, {generated_tokens / seconds:.1f} tokens/s")
 
     with open(output_path, "w") as file:
         json.dump({
             "engine": "pytorch",
             "model_type": model.config.model_type,
+            "dtype": dtype,
             "torch_version": torch.__version__,
             "transformers_version": transformers.__version__,
             "attention": model.config._attn_implementation,

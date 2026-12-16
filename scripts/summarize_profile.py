@@ -19,7 +19,7 @@ import sys
 
 WARM_UP_PASSES = 10
 CATEGORIES = {
-    "matrix_multiply": ("gemm_kernel", "gemv_kernel"),
+    "matrix_multiply": ("gemm_kernel", "gemv_kernel", "gemv_f16_kernel"),
     "attention": ("attention_scores_kernel", "attention_mix_kernel", "softmax_kernel",
                   "attention_split_kernel", "attention_combine_kernel"),
 }
